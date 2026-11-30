@@ -11,7 +11,7 @@ image: thumbnail.png
 timeline:
   when: "Jan – Mar 2026"
   sort: "2026-03-11"
-  takeaway: "On 30 graded interview questions, the right passages came back for 96% of ML concept questions but only 38% of A/B testing and stats ones. Answers averaged 0.62 faithfulness to their sources (RAGAS, judged by GPT-4o-mini)."
+  takeaway: "An on-demand interview mentor for early-career data scientists. Ask a technical or job-search question and get an answer drawn only from trusted interview-prep books, guides and real new-grad Reddit threads, with every source cited."
   preview: interview-rag
 ---
 
