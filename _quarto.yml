@@ -12,8 +12,10 @@ website:
         text: Home
       - href: projects.qmd
         text: Projects
-      - href: resume.qmd
-        text: Resume
+      # Resume hidden for now (2026-11-30). To restore: rename _resume.qmd
+      # back to resume.qmd and uncomment these two lines.
+      # - href: resume.qmd
+      #   text: Resume
       
     right:
       # - about.qmd
@@ -28,6 +30,7 @@ format:
     theme:
       - cosmo
       - brand
+      - pink.scss
     css: styles.css
     toc: true
 

@@ -4,10 +4,16 @@ subtitle: "An interactive look at reward hacking versus activation probes during
 date: 2026-11-30
 description: "A model is trained with RL on a coding task it can cheat on, while a probe reading its activations penalises cheating. Slide through training to see which probes held and which the model learned to slip past."
 categories:
-  - reinforcement learning
+  - AI safety
+  - alignment
   - interpretability
-  - interactive
+  - reinforcement learning
 image: thumbnail.png
+timeline:
+  when: "Sep – Oct 2026"
+  sort: "2026-10-03"
+  takeaway: "A probe trained on other models' hacks held real hacking at about 0 to 3% for 800 steps. Linear probes trained on the model's own hacks were beaten, at steps 55 and 135."
+  preview: rl-race
 ---
 
 ::: {.callout-note appearance="simple"}

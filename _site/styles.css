@@ -5,10 +5,10 @@
   --race-surface: #ffffff;
   --race-text: #191919;
   --race-text-2: #666666;
-  --race-grid: #e6e6e6;
-  --race-s1: #257de0;
-  --race-s2: #f47230;
-  --race-s3: #00b894;
+  --race-grid: #f4cfdc;
+  --race-s1: #e0679a;
+  --race-s2: #8f7ad1;
+  --race-s3: #4fb3a6;
   margin: 1.5rem 0;
   padding: 1rem;
   border: 1px solid var(--race-grid);
@@ -55,10 +55,10 @@
 .race-table-scroll { overflow-x: auto; }
 
 /* Bookmark agent post: screenshots and demos */
-.bm-shot img { border: 1px solid #e6e6e6; border-radius: 8px; }
+.bm-shot img { border: 1px solid #f4cfdc; border-radius: 8px; }
 .bm-demo {
-  --bm-surface: #ffffff; --bm-text: #191919; --bm-text-2: #666666; --bm-grid: #e6e6e6;
-  --bm-c1: #257de0; --bm-c2: #f47230; --bm-c3: #00b894; --bm-c4: #8e6bd6;
+  --bm-surface: #ffffff; --bm-text: #191919; --bm-text-2: #666666; --bm-grid: #f4cfdc;
+  --bm-c1: #e0679a; --bm-c2: #8f7ad1; --bm-c3: #4fb3a6; --bm-c4: #e6a04f;
   margin: 1.5rem 0; padding: 1rem; border: 1px solid var(--bm-grid); border-radius: 8px;
   background: var(--bm-surface); color: var(--bm-text);
 }

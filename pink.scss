@@ -1,0 +1,29 @@
+/*-- scss:defaults --*/
+// Site-wide pastel pink palette (added 2026-11-30). Pastel tones for
+// backgrounds and lines; a deeper rose for text links so they stay readable.
+$pink-wash: #fff7fa;
+$pink-soft: #fde4ee;
+$pink-line: #f4cfdc;
+$pink-pastel: #e88fb0;
+$pink-ink: #a8406b;
+
+$primary: $pink-ink;
+$secondary: $pink-pastel;
+$body-bg: $pink-wash;
+$body-color: #2b2327;
+$link-color: $pink-ink;
+$link-hover-color: darken($pink-ink, 10%);
+$navbar-bg: $pink-soft;
+$navbar-fg: #5c2a40;
+$navbar-hl: $pink-ink;
+$footer-bg: $pink-soft;
+$border-color: $pink-line;
+$code-color: #8a3a63;
+$callout-color-note: $pink-pastel;
+
+/*-- scss:rules --*/
+.quarto-title-banner { background: $pink-soft; color: #5c2a40; }
+.quarto-title-banner .quarto-title .title { color: #5c2a40; }
+.listing-category, .quarto-category { border-color: $pink-line; color: $pink-ink; }
+.quarto-listing-category .category.active { color: $pink-ink; font-weight: 600; }
+.callout { border-color: $pink-line; }

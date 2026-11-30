@@ -1,0 +1,32 @@
+<%
+// Projects page timeline. Order and the "when" label come from each post's
+// `timeline:` front matter; posts without it fall back to their `date`.
+const tl = item => item.timeline || {};
+const sortKey = item => new Date(tl(item).sort || item.date || 0).valueOf() || 0;
+const sorted = [...items].sort((a, b) => sortKey(b) - sortKey(a));
+const year = item => { const k = sortKey(item); return k ? new Date(k).getUTCFullYear() : ""; };
+const esc = s => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+let lastYear = null;
+%>
+<div class="list tl-list">
+<% for (const item of sorted) { const t = tl(item); const y = year(item); const firstOfYear = y !== lastYear; lastYear = y; %>
+<article class="tl-item<%= firstOfYear ? ' tl-first-of-year' : '' %>" <%= metadataAttrs(item) %>>
+<div class="tl-rail" aria-hidden="true"><% if (firstOfYear) { %><span class="tl-year"><%= y %></span><% } %><span class="tl-node"></span></div>
+<div class="tl-card">
+<div class="tl-text">
+<p class="tl-when"><%= t.when || "" %><% if (t['date-guess']) { %> <span class="tl-guess" title="Approximate date, to be confirmed">approx.</span><% } %></p>
+<h3 class="no-anchor tl-title"><a href="<%- item.path %>" class="no-external"><%= item.title %></a></h3>
+<% if (t.takeaway) { %><p class="tl-takeaway"><%= esc(t.takeaway) %></p><% } %>
+<% if (item.subtitle) { %><p class="tl-subtitle"><%= item.subtitle %></p><% } %>
+<% if (item.description) { %><p class="tl-desc"><%= item.description %></p><% } %>
+<% if (item.categories) { %><div class="listing-categories tl-tags"><% for (const category of item.categories) { %><div class="listing-category" onclick="window.quartoListingCategory('<%=utils.b64encode(category)%>'); return false;"><%= category %></div><% } %></div><% } %>
+<p class="tl-more"><a href="<%- item.path %>" class="no-external">Read the project →</a></p>
+</div>
+<div class="tl-preview-wrap">
+<% if (t.preview) { %><div class="tl-preview" data-preview="<%= t.preview %>"></div>
+<p class="tl-preview-note"><%= t['preview-guess'] ? "Preview made for this page from the project's own results." : "A small version of the interactive chart in the post." %></p><% } else if (item.image) { %><a href="<%- item.path %>" class="no-external"><img class="tl-thumb" src="<%- item.image %>" alt="" loading="lazy"></a><% } %>
+</div>
+</div>
+</article>
+<% } %>
+</div>

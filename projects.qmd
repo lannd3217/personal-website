@@ -1,12 +1,14 @@
 ---
 title: "Projects"
+subtitle: "Newest first. Each project shows its main result and a small live preview."
 listing:
+  id: projects-timeline
   contents: posts
-  sort: "date desc"
-  type: default
+  template: _timeline.ejs
   categories: true
   sort-ui: false
   filter-ui: false
 page-layout: full
-title-block-banner: true
+css: projects-timeline.css
+include-after-body: _timeline-previews.html
 ---
