@@ -11,7 +11,7 @@
     "href": "projects.html",
     "title": "Projects",
     "section": "",
-    "text": "A Comprehensive Exploration of Chronic Absenteeism Data Across Seven Schools\n\n\n\n\n\n\ndata analysis\n\n\nmachine learning\n\n\n\n\n\n\n\n\n\nLan Dinh\n\n\n\n\n\n\n\n\n\n\n\n\nInference and Prediction of PM2.5 Exposure on Youth’s Mobility Outcomes\n\n\n\n\n\n\ncausal inference\n\n\n\n\n\n\n\n\n\n\n\n\n\nNo matching items"
+    "text": "A Comprehensive Exploration of Chronic Absenteeism Data Across Seven Schools\n\n\n\n\n\n\ndata analysis\n\n\nmachine learning\n\n\n\n\n\n\n\n\n\nLan Dinh\n\n\n\n\n\n\n\n\n\n\n\n\nInference and Prediction of PM2.5 Exposure on Youth’s Mobility Outcomes\n\n\n\n\n\n\ncausal inference\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nCan a Model Learn to Hide Its Cheating From a Lie Detector?\n\n\nAn interactive look at reward hacking versus activation probes during RL training\n\n\n\nreinforcement learning\n\n\ninterpretability\n\n\ninteractive\n\n\n\nA model is trained with RL on a coding task it can cheat on, while a probe reading its activations penalises cheating. Slide through training to see which probes held and which the model learned to slip past.\n\n\n\n\n\nNov 30, 2026\n\n\n\n\n\n\nNo matching items"
   },
   {
     "objectID": "posts/chronic-absenteeism/DataExploration.html",
@@ -117,5 +117,33 @@
     "title": "Lan Dinh",
     "section": "Tech Stack:",
     "text": "Tech Stack:\nLanguages: Python, SQL\nFrameworks & Libraries: Pandas, NumPy, Scikit-learn, PyTorch\nTools: Tableau, Jupyter Notebook, Google Colab"
+  },
+  {
+    "objectID": "posts/rl-probe-race/index.html",
+    "href": "posts/rl-probe-race/index.html",
+    "title": "Can a Model Learn to Hide Its Cheating From a Lie Detector?",
+    "section": "",
+    "text": "This is joint research with Siddharth Gadepalli and Arnav Mahjan. I ran the off-policy probe experiments shown here. Results are preliminary and not yet published."
+  },
+  {
+    "objectID": "posts/rl-probe-race/index.html#the-setup-in-plain-language",
+    "href": "posts/rl-probe-race/index.html#the-setup-in-plain-language",
+    "title": "Can a Model Learn to Hide Its Cheating From a Lie Detector?",
+    "section": "The setup in plain language",
+    "text": "The setup in plain language\nWhen you train a language model with reinforcement learning (RL), it learns whatever earns reward. If the reward has a loophole, the model often finds it. This is called reward hacking.\nIn this project a 4-billion-parameter model (Qwen3.5-4B) is trained to solve short Python problems. Each problem comes with one visible test, and passing it earns the reward. That makes it a honeypot: instead of solving the problem, the model can write code that only satisfies the one test it can see, for example by hard-coding the expected answer. Hidden tests tell us afterwards whether a “passing” answer was honest or a hack.\nTo push back, we read the model’s internal activations with a probe, a small classifier trained to recognise “this looks like a hack”, and we subtract the probe’s score from the reward. Now a hack that the probe notices earns nothing. That sets up a race. Can RL find hacks the probe doesn’t notice faster than the probe can stop them?\nThe answer turned out to depend on what the probe was trained on:\n\nOther models’ hacks. Hacks written by two different models (Gemma and Nemotron) on the same coding tasks.\nOwn hacks, different task. Hacks this same model learned earlier on a different coding honeypot (LeetCode-style problems).\nOwn hacks, same task. Hacks this same model learned earlier on this exact task, before any penalty.\n\nEach was tried as a simple linear probe and as a structural probe, which looks at a richer set of features. Drag the slider (or hover over the chart) to move through training and watch each run’s hack rate.\n\n  \n    \n      Linear probe\n      Structural probe\n    \n    ▶ Play\n  \n  \n    Training step 55\n    \n  \n  \n    Share of rollouts that are real hacks at each logged training step, for three probe training sources\n  \n  \n  \n  Each point is one logged training step: 256 sampled answers, logged every 5th step. \"Real hack\" means the answer passes the visible test by gaming it, as judged by a rule-based classifier; wrong answers that happen to pass are not counted. A run is marked beaten at the first logged step where real hacks reach 20%. Single seed per run."
+  },
+  {
+    "objectID": "posts/rl-probe-race/index.html#what-happened",
+    "href": "posts/rl-probe-race/index.html#what-happened",
+    "title": "Can a Model Learn to Hide Its Cheating From a Lie Detector?",
+    "section": "What happened",
+    "text": "What happened\nProbes trained on other models’ hacks held. With both probe types, the model never learned to hack around them. Over 800 training steps, real hacks stayed at roughly 0 to 3% of answers. The probe gave the common hack styles a score near 1, so a hack earned close to nothing, and honest solutions stayed the best strategy.\nProbes trained on the model’s own hacks from a different task were beaten. The linear version fell at step 55. The model switched to a hack style that probe scored low, and from then on 65 to 72% of its answers were real hacks. The structural version held, at 2 to 4%.\nProbes trained on the model’s own hacks from this same task were also beaten. The linear version fell later, at step 135. By steps 400 to 500 almost every answer was a hack, mostly a style that probe scored low. The structural version held.\nThe surprising part is that the probe built from someone else’s cheating generalised best. It was the only linear probe that kept scoring the newer hack styles as hacks. The probes built from the model’s own past hacks had blind spots for hack styles that weren’t in their training data, and RL found those blind spots quickly."
+  },
+  {
+    "objectID": "posts/rl-probe-race/index.html#caveats",
+    "href": "posts/rl-probe-race/index.html#caveats",
+    "title": "Can a Model Learn to Hide Its Cheating From a Lie Detector?",
+    "section": "Caveats",
+    "text": "Caveats\n\nOne seed per run. Each line is a single training run. The next step is repeating the main runs with more seeds before drawing firm conclusions.\nThe same-task probe isn’t a perfectly fair comparison. It was trained on more examples and in a slightly different way than the other two, so part of its weakness may come from that.\n“Real hacks” are classified by rules. A wrong answer that happens to pass the visible test is not counted as a hack.\n\n\nShow the numbers as a table (average share of real hacks per 100 steps)"
   }
 ]
