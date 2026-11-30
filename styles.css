@@ -101,3 +101,57 @@
 .bm-proto-hint { font-size: .85rem; color: #666666; }
 @media (max-width: 480px) { .bm-out > div { grid-template-columns: minmax(0, 1fr); gap: 0; } }
 @media (max-width: 600px) { .bm-proto iframe { height: 560px; } }
+
+/* ---------- Interview RAG post (ir-) ---------- */
+.ir-demo {
+  --ir-surface: #ffffff; --ir-text: #191919; --ir-text-2: #666666; --ir-grid: #f4cfdc;
+  --ir-soft: #fdf0f4; --ir-ink: #a8406b; --ir-c1: #e0679a; --ir-bad: #b8475a;
+  margin: 1.5rem 0; padding: 1rem; border: 1px solid var(--ir-grid); border-radius: 8px;
+  background: var(--ir-surface); color: var(--ir-text);
+}
+.ir-qs { display: flex; flex-wrap: wrap; gap: .4rem; }
+.ir-q { border: 1px solid var(--ir-grid); background: transparent; color: var(--ir-text); border-radius: 999px; padding: .25rem .7rem; font-size: .85rem; text-align: left; cursor: pointer; }
+.ir-q:hover { border-color: var(--ir-ink); }
+.ir-q[aria-pressed="true"] { background: var(--ir-ink); border-color: var(--ir-ink); color: #fff; }
+.ir-q-fail { border-style: dashed; }
+.ir-flag { color: var(--ir-bad); font-weight: 700; margin-right: .3rem; }
+.ir-q[aria-pressed="true"] .ir-flag { color: #fff; }
+.ir-steps { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .4rem; padding: 0; margin: .9rem 0 .6rem; counter-reset: irs; }
+.ir-steps li { counter-increment: irs; border: 1px solid var(--ir-grid); border-radius: 6px; padding: .35rem .5rem; font-size: .8rem; color: var(--ir-text-2); transition: background .25s, color .25s; }
+.ir-steps li b { display: block; font-size: .85rem; }
+.ir-steps li b::before { content: counter(irs) ". "; }
+.ir-steps li span { display: block; font-size: .75rem; }
+.ir-steps li.on { background: var(--ir-soft); border-color: var(--ir-c1); color: var(--ir-text); }
+.ir-panel h4 { font-size: .9rem; margin: .8rem 0 .35rem; }
+.ir-panel h4 small { font-weight: 400; color: var(--ir-text-2); }
+.ir-hide { opacity: 0; }
+.ir-ctx, .ir-ans, .ir-scores, .ir-why { transition: opacity .3s; }
+.ir-ctx { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: .5rem; }
+.ir-chunk { border-left: 3px solid var(--ir-c1); background: var(--ir-soft); border-radius: 4px; padding: .4rem .6rem; }
+.ir-chunk p { margin: .15rem 0 0; font-size: .88rem; }
+.ir-src { font-size: .75rem; color: var(--ir-ink); font-weight: 600; }
+.ir-ans { margin: 0; font-size: .92rem; padding: .5rem .7rem; border: 1px solid var(--ir-grid); border-radius: 6px; }
+.ir-score { display: grid; grid-template-columns: 9rem minmax(0, 1fr) 5.5rem; gap: .6rem; align-items: center; font-size: .85rem; margin: .2rem 0; }
+.ir-track { height: 10px; background: #f8e3eb; border-radius: 999px; overflow: hidden; }
+.ir-track span { display: block; height: 100%; background: var(--ir-c1); border-radius: 999px; }
+.ir-score strong { font-variant-numeric: tabular-nums; }
+.ir-why { margin: .6rem 0 0; font-size: .88rem; color: var(--ir-text-2); }
+.ir-replay { margin-top: .6rem; border: 1px solid var(--ir-grid); background: transparent; border-radius: 6px; padding: .2rem .6rem; font-size: .8rem; cursor: pointer; color: var(--ir-text); }
+.ir-chart-head { display: flex; flex-wrap: wrap; gap: .5rem; justify-content: space-between; align-items: center; margin-bottom: .4rem; }
+.ir-chart-label { font-weight: 600; font-size: .9rem; }
+.ir-seg { display: inline-flex; border: 1px solid var(--ir-grid); border-radius: 6px; overflow: hidden; }
+.ir-seg button { border: 0; background: transparent; padding: .2rem .65rem; font-size: .8rem; cursor: pointer; color: var(--ir-text); }
+.ir-seg button[aria-pressed="true"] { background: var(--ir-ink); color: #fff; }
+.ir-svg { display: block; width: 100%; height: auto; }
+.ir-svg text { font-size: 12px; fill: var(--ir-text-2); }
+.ir-svg text.gname { font-size: 13px; font-weight: 600; fill: var(--ir-text); }
+.ir-svg .grid { stroke: #f8e3eb; }
+.ir-svg .meanbar { fill: #fbd9e6; }
+.ir-svg .dot { fill: var(--ir-c1); stroke: #fff; stroke-width: 1.5; cursor: pointer; }
+.ir-svg .dot:hover, .ir-svg .dot:focus { fill: var(--ir-ink); outline: none; }
+.ir-read { margin: .4rem 0 0; font-size: .85rem; min-height: 1.3em; }
+@media (max-width: 576px) {
+  .ir-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ir-score { grid-template-columns: 7.5rem minmax(0, 1fr) 4.5rem; }
+}
+.ir-table { overflow-x: auto; }
