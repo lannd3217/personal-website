@@ -10,7 +10,7 @@
 <meta name="dcterms.date" content="2026-11-30">
 <meta name="description" content="Two random forest models, one for grades K–5 and one for grades 6–12, use each student’s attendance history to flag who is likely to be chronically absent, then forecast the 2024-25 school year.">
 
-<title>Predicting Chronic Absenteeism a Year Ahead with Random Forests – Lan Dinh</title>
+<title>Part 2: Predicting Chronic Absenteeism a Year Ahead with Random Forests – Lan Dinh</title>
 <style>
 code{white-space: pre-wrap;}
 span.smallcaps{font-variant: small-caps;}
@@ -156,8 +156,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <header id="title-block-header" class="quarto-title-block default page-columns page-full">
   <div class="quarto-title-banner page-columns page-full">
     <div class="quarto-title column-body">
-      <h1 class="title">Predicting Chronic Absenteeism a Year Ahead with Random Forests</h1>
-            <p class="subtitle lead">Part 2 of the chronic absenteeism project: from exploration to a working model</p>
+      <h1 class="title">Part 2: Predicting Chronic Absenteeism a Year Ahead with Random Forests</h1>
+            <p class="subtitle lead">From exploring the data to a working model</p>
                   <div>
         <div class="description">
           Two random forest models, one for grades K–5 and one for grades 6–12, use each student’s attendance history to flag who is likely to be chronically absent, then forecast the 2024-25 school year.
@@ -223,7 +223,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <i class="callout-icon"></i>
 </div>
 <div class="callout-body-container">
-<p>This is <strong>Part 2</strong>. <a href="../chronic-absenteeism/DataExploration.html">Part 1</a> explored the data from seven Oakland schools and cleaned it. Here I build the prediction model. Everything on this page is an aggregate (model metrics, feature importance, and school-level rates). No student-level records are shown.</p>
+<p>This is <strong>Part 2</strong> of a two-part project. <a href="../chronic-absenteeism/DataExploration.html">Part 1: A Comprehensive Exploration of Chronic Absenteeism Data Across Seven Schools</a> explored the data from seven Oakland schools and cleaned it. Here I build the prediction model. Everything on this page is an aggregate (model metrics, feature importance, and school-level rates). No student-level records are shown.</p>
 </div>
 </div>
 </div>
@@ -492,7 +492,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <li><strong>The 2024-25 forecast is approximate.</strong> Students’ grade and age are not advanced by a year, the scaler is refit on the forecast data, and graduating seniors are still included. Each of these is a small fix.</li>
 <li><strong>Next steps:</strong> compare against a single decision tree and logistic regression for interpretability, tune the forest with cross-validation, and choose a decision threshold with the schools based on how many students they can realistically support.</li>
 </ul>
-<p><strong>Thank you for reading!</strong> This completes the chronic absenteeism project, from exploring seven years of attendance data to a working model that flags students who may need support.</p>
+<p><strong>Thank you for reading!</strong> If you haven’t yet, start with <a href="../chronic-absenteeism/DataExploration.html">Part 1</a> for the data exploration. This completes the chronic absenteeism project, from exploring seven years of attendance data to a working model that flags students who may need support.</p>
 
 
 </section>
