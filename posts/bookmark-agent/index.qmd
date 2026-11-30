@@ -1,0 +1,175 @@
+---
+title: "Personal Knowledge Collection: A Bookmark Library With an AI Librarian"
+subtitle: "A self-hosted app that saves links from anywhere, shelves them by topic, and finds new AI safety papers each week"
+date: 2026-11-30
+description: "A FastAPI app that collects links from X, Substack, Facebook and the web, sorts them onto topic shelves with Claude, writes plain-language TL;DRs, and builds a weekly AI safety paper digest. Try the link cleaner and the digest ranking below."
+categories:
+  - AI agents
+  - web app
+  - interactive
+image: thumbnail.jpg
+---
+
+::: {.callout-note appearance="simple"}
+Code: [github.com/lannd3217/bookmark-agent](https://github.com/lannd3217/bookmark-agent). The app is single-user and sits behind a login, so there's no public instance. The screenshots and demos on this page use made-up sample items, not my real library.
+:::
+
+## Why I built it
+
+I save a lot of things: papers, X threads, Substack essays, Facebook posts, and they end up scattered across five apps where I never see them again. I wanted one place that keeps all of it, sorts it without me filing anything by hand, and helps me actually read and learn from it.
+
+![The home page: an Ask box over the library, a save button, and recent items.](home.jpg){.bm-shot fig-alt="Dark-themed home page titled Personal Knowledge Collection, with an Ask box, a Save a link button and a list of recently saved sample items."}
+
+## What it does
+
+- **Save from anywhere.** Paste a link, import my Facebook saved items, or let an AI agent add links through an MCP server. Each link is cleaned, tagged with its platform, and its text is extracted in the background.
+- **Shelves that sort themselves.** Claude reads each new item and puts it on one of eight topic shelves, such as *Interpretability* or *Alignment & oversight*. Its choice must be a shelf name that actually exists, or the item goes to *Other*. If I move an item myself, the AI never moves it back.
+- **TL;DR on demand.** One click writes a plain-language summary: the gist, why it matters, key points, and the jargon explained. For arXiv papers it reads the full text, politely rate-limited to arXiv's crawl delay.
+- **Ask your library.** A question box runs a small Claude agent with tools to search the library, open an item, and read the weekly digest. It may cite only items its tools returned.
+- **Weekly paper digest.** Every Monday it pulls the past week's arXiv papers for each of my watchlists, adds Hugging Face upvotes, scores them, and shelves the best few.
+- **Study mode.** Pick a few saved items and a topic, and it walks through the field's core mental models, where experts disagree, and practice questions with feedback on my answers.
+
+![The Library: shelves on the left, search and filters on top.](library.jpg){.bm-shot fig-alt="Library page with a list of eight topic shelves and item counts on the left, and a searchable list of sample items on the right."}
+
+![An item's panel with its AI-written TL;DR.](tldr.jpg){.bm-shot fig-alt="A side panel showing a sample item's TL;DR, why it matters and key points."}
+
+## Try it: cleaning a saved link
+
+Before a link is stored, the app strips tracking parameters (`utm_*`, `fbclid`, `gclid`), lowercases the host, and drops the `#fragment`, so the same page saved twice is caught as a duplicate. It also detects the platform, which decides whether the item counts as a paper, a post or an article. This box runs the same rules, ported from `app/platforms.py`, in your browser.
+
+```{=html}
+<div class="bm-demo" id="bm-clean">
+  <label for="bm-url" class="bm-label">Paste or edit a link</label>
+  <input id="bm-url" class="bm-input" type="url" spellcheck="false" autocomplete="off"
+         value="https://WWW.X.com/someone/status/123?utm_source=share&amp;s=20&amp;fbclid=abc#reply">
+  <div class="bm-examples" aria-label="Examples">
+    <span>Examples:</span>
+    <button type="button" data-url="https://WWW.X.com/someone/status/123?utm_source=share&amp;s=20&amp;fbclid=abc#reply">X thread</button>
+    <button type="button" data-url="https://writer.substack.com/p/an-essay?utm_campaign=post&amp;utm_medium=email">Substack</button>
+    <button type="button" data-url="https://m.facebook.com/groups/1/posts/2/?gclid=xyz&amp;ref=share">Facebook</button>
+    <button type="button" data-url="https://Example.org/Blog/Post?id=7&amp;utm_content=nav">Blog</button>
+  </div>
+  <dl class="bm-out">
+    <div><dt>Stored as</dt><dd><code id="bm-norm"></code></dd></div>
+    <div><dt>Removed</dt><dd id="bm-removed"></dd></div>
+    <div><dt>Platform</dt><dd><span id="bm-platform" class="bm-pill"></span> <span class="bm-muted">counts as</span> <span id="bm-kind" class="bm-pill"></span></dd></div>
+  </dl>
+</div>
+<script>
+(function () {
+  const DOMAINS = { "x.com": "x", "twitter.com": "x", "instagram.com": "instagram", "facebook.com": "facebook", "fb.watch": "facebook", "substack.com": "substack" };
+  const KIND = { x: "post", instagram: "post", facebook: "post", arxiv: "paper" };
+  const NAMES = { x: "X", instagram: "Instagram", facebook: "Facebook", substack: "Substack", web: "web" };
+  const input = document.getElementById("bm-url");
+  const isTracking = p => { const n = p.split("=")[0]; return n.startsWith("utm_") || n === "fbclid" || n === "gclid"; };
+  function parse(raw) {
+    const m = raw.trim().match(/^([a-zA-Z][\w+.-]*):\/\/([^/?#]*)([^?#]*)(?:\?([^#]*))?(?:#(.*))?$/);
+    return m && { scheme: m[1], netloc: m[2], path: m[3], query: m[4] || "", frag: m[5] };
+  }
+  function update() {
+    const u = parse(input.value);
+    const out = id => document.getElementById(id);
+    if (!u) { out("bm-norm").textContent = "Not a full link yet (it needs https://…)"; out("bm-removed").textContent = "—"; out("bm-platform").textContent = "—"; out("bm-kind").textContent = "—"; return; }
+    const at = u.netloc.lastIndexOf("@");
+    const userinfo = at >= 0 ? u.netloc.slice(0, at + 1) : "", hostport = u.netloc.slice(at + 1);
+    let host = hostport, port = "";
+    if (!hostport.startsWith("[")) { const i = hostport.indexOf(":"); if (i >= 0) { host = hostport.slice(0, i); port = hostport.slice(i); } }
+    const params = u.query.split("&").filter(Boolean);
+    const kept = params.filter(p => !isTracking(p)), dropped = params.filter(isTracking);
+    const norm = u.scheme.toLowerCase() + "://" + userinfo + host.toLowerCase() + port + u.path + (kept.length ? "?" + kept.join("&") : "");
+    const bare = host.toLowerCase().replace(/^www\./, "");
+    let platform = "web";
+    for (const d in DOMAINS) if (bare === d || bare.endsWith("." + d)) { platform = DOMAINS[d]; break; }
+    const removed = dropped.map(p => p.split("=")[0]);
+    if (u.frag !== undefined) removed.push("#" + u.frag);
+    if (host !== host.toLowerCase()) removed.push("uppercase in host");
+    out("bm-norm").textContent = norm;
+    out("bm-removed").textContent = removed.length ? removed.join(", ") : "Nothing, the link was already clean";
+    out("bm-platform").textContent = NAMES[platform];
+    out("bm-kind").textContent = KIND[platform] || "article";
+  }
+  input.addEventListener("input", update);
+  document.querySelectorAll("#bm-clean .bm-examples button").forEach(b => b.addEventListener("click", () => { input.value = b.dataset.url; update(); }));
+  update();
+})();
+</script>
+```
+
+## Try it: ranking the weekly digest
+
+A week of arXiv brings hundreds of papers per watchlist. A cheap pre-score from `app/digest_score.py` keeps the 30 most promising, and then Claude (or the pre-score alone) picks the final few. The pre-score adds up four signals:
+
+- **Recency:** 1 for a paper published now, falling to 0 at a week old.
+- **Upvotes:** the log of its Hugging Face upvotes, so 10 upvotes is worth about 2.4 and 100 about 4.6.
+- **Title keywords:** a point for each watchlist keyword in the title.
+- **Abstract keywords:** a point for each watchlist keyword in the abstract.
+
+Below are eight made-up papers scored against the real *interpretability* watchlist, which keeps its top 5. Move the weights to see how the picks change. The defaults are the ones the app uses.
+
+```{=html}
+<div class="bm-demo" id="bm-digest">
+  <div class="bm-weights" id="bm-weights"></div>
+  <div class="bm-actions"><button type="button" id="bm-reset">Reset to the app's weights</button></div>
+  <ol class="bm-rank" id="bm-rank"></ol>
+  <p class="bm-note">Sample papers are invented for this demo. Keywords come from the app's interpretability watchlist, for example "linear probe", "sparse autoencoder", "steering vector" and "superposition". Bars show how much each signal adds to the score.</p>
+</div>
+<script>
+(function () {
+  const DEFAULTS = { recency: 1.0, upvotes: 1.0, title_keyword: 1.5, abstract_keyword: 0.5 };
+  const LABELS = { recency: "Recency", upvotes: "Upvotes", title_keyword: "Title keyword", abstract_keyword: "Abstract keyword" };
+  const PAPERS = [
+    { t: "Linear Probes Catch Deception Before It Reaches the Output", age: 1.0, up: 4, tk: 1, ak: 2 },
+    { t: "Scaling Sparse Autoencoders to Every Layer of a 70B Model", age: 5.5, up: 120, tk: 1, ak: 2 },
+    { t: "A Faster Optimizer for Very Large Batch Training", age: 0.5, up: 60, tk: 0, ak: 0 },
+    { t: "Steering Vectors Transfer Across Model Families", age: 3.0, up: 18, tk: 1, ak: 1 },
+    { t: "Superposition and Circuit Analysis in Small Vision Transformers", age: 6.0, up: 2, tk: 2, ak: 2 },
+    { t: "What Do Models Know About Their Own Uncertainty?", age: 2.0, up: 35, tk: 0, ak: 1 },
+    { t: "Activation Patching at Scale, Without the Compute Bill", age: 4.0, up: 9, tk: 1, ak: 0 },
+    { t: "A Benchmark for Multilingual Code Generation", age: 1.5, up: 25, tk: 0, ak: 0 },
+  ];
+  const TOP_N = 5;
+  const w = { ...DEFAULTS };
+  const wrap = document.getElementById("bm-weights"), list = document.getElementById("bm-rank");
+  wrap.innerHTML = Object.keys(DEFAULTS).map(k => `<div class="bm-weight"><label for="bm-w-${k}"><span class="bm-sw bm-c-${k}"></span>${LABELS[k]} <strong id="bm-wv-${k}"></strong></label>
+    <input type="range" id="bm-w-${k}" min="0" max="3" step="0.1" data-k="${k}"></div>`).join("");
+  function parts(p) {
+    return {
+      recency: w.recency * Math.max(0, 1 - p.age / 7),
+      upvotes: w.upvotes * Math.log1p(p.up),
+      title_keyword: w.title_keyword * p.tk,
+      abstract_keyword: w.abstract_keyword * p.ak,
+    };
+  }
+  function render() {
+    for (const k in w) { document.getElementById("bm-w-" + k).value = w[k]; document.getElementById("bm-wv-" + k).textContent = "× " + w[k].toFixed(1); }
+    const scored = PAPERS.map((p, i) => { const s = parts(p); return { p, i, s, total: Object.values(s).reduce((a, b) => a + b, 0) }; })
+      .sort((a, b) => b.total - a.total || a.i - b.i);
+    const max = Math.max(1e-9, ...scored.map(r => r.total));
+    list.innerHTML = scored.map((r, n) => {
+      const bars = Object.keys(r.s).map(k => r.s[k] > 0 ? `<span class="bm-bar bm-c-${k}" style="width:${(r.s[k] / max * 100).toFixed(2)}%" title="${LABELS[k]}: ${r.s[k].toFixed(2)}"></span>` : "").join("");
+      const age = r.p.age < 1 ? "today" : r.p.age === 1 ? "1 day ago" : `${r.p.age.toFixed(r.p.age % 1 ? 1 : 0)} days ago`;
+      return `<li class="${n < TOP_N ? "bm-pick" : "bm-cut"}"><div class="bm-rank-head"><span class="bm-pos">${n + 1}</span><span class="bm-title">${r.p.t}</span><span class="bm-score">${r.total.toFixed(2)}</span></div>
+        <div class="bm-bars">${bars}</div>
+        <div class="bm-meta">${age} · ${r.p.up} upvotes · ${r.p.tk} title / ${r.p.ak} abstract keyword${r.p.tk + r.p.ak === 1 ? "" : "s"} · <strong>${n < TOP_N ? "in the digest" : "cut"}</strong></div></li>`;
+    }).join("");
+  }
+  wrap.addEventListener("input", e => { if (e.target.dataset.k) { w[e.target.dataset.k] = +e.target.value; render(); } });
+  document.getElementById("bm-reset").addEventListener("click", () => { Object.assign(w, DEFAULTS); render(); });
+  render();
+})();
+</script>
+```
+
+With the default weights, a popular paper that matches no watchlist keyword at all can still beat an on-topic one: the optimizer paper takes 4th place and pushes the deception-probe paper out of the top 5. That's the main reason a second step exists: Claude reads the 30 survivors against the watchlist's description and picks the ones that are really on topic. Set `DIGEST_USE_AI=1` to turn that on; without it, the pre-score decides alone.
+
+## How it's built
+
+- **Backend:** FastAPI with SQLite locally and Supabase Postgres in production, deployed to Vercel as one Python function. Two Vercel cron jobs extract pending links daily and build the digest every Monday.
+- **AI:** the Anthropic API. A fast model sorts items and ranks papers; a stronger one writes TL;DRs, answers questions and runs study mode. Every model output is checked before it's used: shelf names must exist, summaries are trimmed to the expected fields, and saved text is treated as content to read, never as instructions.
+- **Login and safety:** Supabase Auth with one allowed email. API tokens and the cron secret are separate, and the remote MCP server can add and search links but never edit or delete them.
+- **Tests:** about 190 pytest tests, which always run on SQLite and never touch the production database.
+
+## What's next
+
+- Better extraction for social posts, which often hide their text behind a login.
+- Letting the digest learn from which picks I actually read.
