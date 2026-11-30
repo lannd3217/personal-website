@@ -4,8 +4,12 @@ subtitle: "An interactive look at reward hacking versus activation probes during
 date: 2026-11-30
 description: "A model is trained with RL on a coding task it can cheat on, while a probe reading its activations penalises cheating. Slide through training to see which probes held and which the model learned to slip past."
 categories:
+  - AI safety
+  - reward hacking
   - reinforcement learning
   - interpretability
+  - activation probes
+  - LLMs
   - interactive
 image: thumbnail.png
 timeline:

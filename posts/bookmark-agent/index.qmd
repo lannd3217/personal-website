@@ -4,7 +4,11 @@ subtitle: "A self-hosted app that saves links from anywhere, shelves them by top
 date: 2026-11-30
 description: "A FastAPI app that collects links from X, Substack, Facebook and the web, sorts them onto topic shelves with Claude, writes plain-language TL;DRs, and builds a weekly AI safety paper digest. Click through a working prototype of the app on this page."
 categories:
-  - AI agents
+  - AI engineering
+  - LLM agents
+  - Claude API
+  - MCP
+  - FastAPI
   - web app
   - interactive
 image: thumbnail.jpg
