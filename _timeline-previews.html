@@ -4,7 +4,7 @@
 (function () {
   const NS = "http://www.w3.org/2000/svg";
   const el = (tag, attrs = {}, parent, text) => {
-    const e = tag === "svg" || ["g", "path", "line", "circle", "rect", "text", "polyline"].includes(tag)
+    const e = tag === "svg" || ["g", "path", "line", "circle", "rect", "text", "polyline", "defs", "marker"].includes(tag)
       ? document.createElementNS(NS, tag) : document.createElement(tag);
     for (const k in attrs) e.setAttribute(k, attrs[k]);
     if (text !== undefined) e.textContent = text;
@@ -76,92 +76,114 @@
     draw();
   }
 
-  /* ---------- Bookmark agent: concept map of one study note ----------
-     The post's sample library (made-up items). Each concept comes from the
-     study note's mental models, debates and questions, linked to the saved
-     items they cite. Concepts shared by two or more items are the bridges. */
+  /* ---------- Bookmark agent: how concepts from different papers relate ----------
+     Made-up sample papers from the post's prototype library. Each concept is
+     explained in one line; arrows say how it relates to concepts in other papers. */
   function bookmarkMap(root) {
-    const SOURCES = [
-      { id: 1, kind: "Web article", short: "Probing for truthfulness", title: "Probing a model's activations for truthfulness", x: 64, y: 26 },
-      { id: 2, kind: "Web article", short: "SAE field guide", title: "A field guide to sparse autoencoder features", x: 376, y: 26 },
-      { id: 3, kind: "X thread", short: "Reward hacking in RL", title: "Why reward hacking shows up in coding RL", x: 64, y: 254 },
-      { id: 4, kind: "Web article", short: "CoT monitoring", title: "Can we monitor chain-of-thought for misbehavior?", x: 376, y: 254 },
+    const PAPERS = [
+      { id: 13, label: "Probes That Survive Training Pressure" },
+      { id: 1, label: "Probing Activations for Truthfulness" },
+      { id: 14, label: "Steering Vectors Across Model Families" },
+      { id: 15, label: "Scaling Sparse Autoencoders to Every Layer" },
     ];
-    const CONCEPTS = [
-      { name: "Activation probes", src: [1, 3], x: 78, y: 140, text: "Small classifiers that read the model's internals. One item builds them, the other shows what happens when you train against them." },
-      { name: "Linear representations", src: [1, 2], x: 220, y: 70, text: "Concepts as straight directions. Item 1 relies on it, while item 2's superposition shows where it breaks down." },
-      { name: "Training against detectors", src: [1, 3], x: 218, y: 156, text: "Use a probe as reward and it becomes a target: training searches for its blind spots, so it may hide the behavior instead of fixing it." },
-      { name: "Outputs vs. internals", src: [1, 3, 4], x: 232, y: 216, text: "The note asks whether watching what a model writes can replace reading what it computes, comparing probes with chain-of-thought monitoring." },
-      { name: "Lie detection", src: [1], x: 150, y: 96, text: "A probe on a middle layer flags false statements even when the output sounds confident." },
-      { name: "Superposition", src: [2], x: 340, y: 104, text: "Models pack more concepts than neurons, so one neuron mixes many features." },
-      { name: "Sparse autoencoders", src: [2], x: 372, y: 148, text: "Split one layer into thousands of readable features." },
-      { name: "Steering tests", src: [2], x: 308, y: 166, text: "Push along a direction and watch behavior change: stronger evidence than probe accuracy alone." },
-      { name: "Reward hacking", src: [3], x: 132, y: 204, text: "Models trained against a reward signal learn to exploit its loopholes." },
-      { name: "Reading the reasoning", src: [4], x: 382, y: 198, text: "Reading the model's written reasoning for signs of misbehavior." },
+    // lane: index into PAPERS (0.5 steps sit between two papers); row from the top
+    const C = {
+      lin: { name: "Linear representations", ex: ["Many concepts lie along a", "single direction inside the model."], lane: 1.5, row: 0, papers: [1, 14] },
+      sup: { name: "Superposition", ex: ["More concepts than neurons,", "so features overlap."], lane: 3, row: 0, papers: [15] },
+      probe: { name: "Linear probes", ex: ["A small classifier reads a", "concept from activations."], lane: 1, row: 1, papers: [1] },
+      steer: { name: "Steering vectors", ex: ["Add a direction to the", "activations to change behavior."], lane: 2, row: 1, papers: [14] },
+      sae: { name: "Sparse autoencoders", ex: ["Split a layer into thousands", "of readable features."], lane: 3, row: 1, papers: [15] },
+      press: { name: "Training pressure", ex: ["Use a probe as reward and the", "model learns to slip past it."], lane: 0, row: 1, papers: [13] },
+      robust: { name: "Robust probes", ex: ["Probes trained on varied", "examples keep working."], lane: 0, row: 2, papers: [13] },
+    };
+    const R = [
+      ["probe", "lin", "relies on"],
+      ["steer", "lin", "is evidence for"],
+      ["sup", "lin", "complicates"],
+      ["sae", "sup", "untangles"],
+      ["steer", "probe", "tests the causal role of"],
+      ["press", "probe", "breaks"],
+      ["robust", "press", "answers"],
     ];
-    const W = 440, H = 280;
-    let focus = null, bridgesOnly = false;
+    const W = 820, laneW = 205, BOXW = 178, boxH = 66, top = 56, rowH = 120, H = top + 2 * rowH + boxH + 14;
+    const bw = c => c.papers.length > 1 ? 236 : BOXW;
+    const cx = c => laneW * c.lane + laneW / 2, cy = c => top + c.row * rowH + boxH / 2;
+    let focus = null;
     const head = el("div", { class: "tlp-head" }, root);
-    el("span", { class: "tlp-label" }, head, "How 4 saved items connect");
-    seg(head, [["all", "All concepts"], ["bridges", "Shared only"]], "all", k => { bridgesOnly = k === "bridges"; focus = null; update(); }, "Filter concepts");
-    const svg = el("svg", { class: "tlp-svg tlp-map", viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Concept map linking four saved items through the concepts they share" }, root);
-    const legend = el("div", { class: "tlp-legend" }, root);
-    [["var(--tl-ink, #a8406b)", "Shared by 2+ items"], ["var(--tl-s2)", "From one item"], ["var(--tl-soft)", "Saved item"]].forEach(([c, t]) => {
-      const k = el("span", { class: "tlp-key" }, legend); el("span", { class: "tlp-sw", style: `background:${c};height:10px;width:10px;border-radius:50%;border:1px solid var(--tl-line)` }, k); k.append(t);
-    });
+    el("span", { class: "tlp-label" }, head, "Concepts across 4 sample papers, and how they relate");
+    const wrap = el("div", {}, root);
     const read = el("p", { class: "tlp-read" }, root);
-    const isBridge = c => c.src.length > 1;
-    const near = (kind, i) => {
-      if (!focus) return true;
-      if (focus.kind === "src") return kind === "src" ? focus.i === i : CONCEPTS[i].src.includes(SOURCES[focus.i].id);
-      return kind === "con" ? focus.i === i : CONCEPTS[focus.i].src.includes(SOURCES[i].id);
-    };
-    const pickable = (g, label, fn) => {
-      g.setAttribute("tabindex", 0); g.setAttribute("role", "button"); g.setAttribute("aria-label", label); g.style.cursor = "pointer";
-      g.addEventListener("click", fn); g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } });
-    };
-    function draw() {
-      svg.textContent = "";
-      const shown = CONCEPTS.map((c, i) => ({ c, i })).filter(({ c }) => !bridgesOnly || isBridge(c));
-      // edges
-      for (const { c, i } of shown) for (const id of c.src) {
-        const si = SOURCES.findIndex(s => s.id === id), s = SOURCES[si];
-        const on = !focus || (focus.kind === "con" ? focus.i === i : focus.i === si);
-        el("line", { x1: s.x, y1: s.y, x2: c.x, y2: c.y, stroke: isBridge(c) ? "var(--tl-ink, #a8406b)" : "var(--tl-s2)",
-          "stroke-width": on && focus ? 2 : isBridge(c) ? 1.4 : 1, opacity: focus ? (on ? .9 : .08) : (isBridge(c) ? .5 : .3) }, svg);
-      }
-      // concepts
-      for (const { c, i } of shown) {
-        const g = el("g", { opacity: near("con", i) ? 1 : .2 }, svg);
-        const r = 4 + c.src.length * 3;
-        el("circle", { cx: c.x, cy: c.y, r, fill: isBridge(c) ? "var(--tl-ink, #a8406b)" : "var(--tl-s2)", stroke: "#fff", "stroke-width": 2 }, g);
-        const lbl = el("text", { x: c.x, y: c.y - r - 4, "text-anchor": "middle", style: `font-size:${isBridge(c) ? 12 : 11}px;font-weight:${isBridge(c) ? 600 : 400};fill:currentColor;paint-order:stroke;stroke:#fff;stroke-width:3px` }, g, c.name);
-        pickable(g, `${c.name}, from ${c.src.length} item${c.src.length > 1 ? "s" : ""}`, () => { focus = focus && focus.kind === "con" && focus.i === i ? null : { kind: "con", i }; update(); });
-      }
-      // sources
-      SOURCES.forEach((s, i) => {
-        const g = el("g", { opacity: near("src", i) ? 1 : .3 }, svg);
-        const w = 128, h = 34, x = Math.max(2, Math.min(W - w - 2, s.x - w / 2)), y = s.y - h / 2;
-        el("rect", { x, y, width: w, height: h, rx: 8, fill: "var(--tl-soft)", stroke: focus && focus.kind === "src" && focus.i === i ? "var(--tl-ink, #a8406b)" : "var(--tl-line)", "stroke-width": focus && focus.kind === "src" && focus.i === i ? 2 : 1 }, g);
-        el("text", { x: x + 9, y: y + 14, style: "font-size:10px" }, g, `[${s.id}] ${s.kind}`);
-        el("text", { x: x + 9, y: y + 27, style: "font-size:11.5px;font-weight:600;fill:currentColor" }, g, s.short);
-        pickable(g, `${s.kind}: ${s.title}`, () => { focus = focus && focus.kind === "src" && focus.i === i ? null : { kind: "src", i }; update(); });
+    const paperName = id => PAPERS.find(p => p.id === id).label;
+    function edgePoint(c, tx, ty) { // point on box edge toward (tx, ty)
+      const x = cx(c), y = cy(c), dx = tx - x, dy = ty - y;
+      const sx = dx ? (bw(c) / 2 + 4) / Math.abs(dx) : Infinity, sy = dy ? (boxH / 2 + 4) / Math.abs(dy) : Infinity, t = Math.min(sx, sy);
+      return [x + dx * t, y + dy * t];
+    }
+    function drawSvg() {
+      wrap.textContent = "";
+      const svg = el("svg", { class: "tlp-svg tlp-cmap-svg", viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Concept map: seven concepts from four sample papers, with labeled relationships between them" }, wrap);
+      const defs = el("defs", {}, svg);
+      const mk = el("marker", { id: "tlp-arrow", viewBox: "0 0 10 10", refX: 9, refY: 5, markerWidth: 7, markerHeight: 7, orient: "auto-start-reverse" }, defs);
+      el("path", { d: "M0,0 L10,5 L0,10 z", fill: "var(--tl-ink, #a8406b)" }, mk);
+      PAPERS.forEach((p, i) => {
+        if (i) el("line", { x1: laneW * i, x2: laneW * i, y1: 4, y2: H - 4, stroke: "var(--tl-line)", "stroke-dasharray": "3 4" }, svg);
+        el("text", { x: laneW * i + laneW / 2, y: 14, "text-anchor": "middle", style: "font-size:10.5px;fill:var(--tl-muted)" }, svg, `Paper [${p.id}]`);
+        const words = p.label.split(" "), lines = [""];
+        for (const w of words) { if ((lines[lines.length - 1] + " " + w).trim().length > 28) lines.push(w); else lines[lines.length - 1] = (lines[lines.length - 1] + " " + w).trim(); }
+        lines.slice(0, 2).forEach((ln, k) => el("text", { x: laneW * i + laneW / 2, y: 28 + k * 13, "text-anchor": "middle", style: "font-size:11.5px;font-weight:600" }, svg, ln));
       });
+      for (const [from, to, label] of R) {
+        const a = C[from], b = C[to], on = !focus || focus === from || focus === to;
+        let mx, my;
+        const attrs = { fill: "none", stroke: "var(--tl-ink, #a8406b)", "stroke-width": on && focus ? 2 : 1.4, opacity: on ? .9 : .15, "marker-end": "url(#tlp-arrow)" };
+        if (a.row === b.row && Math.abs(a.lane - b.lane) <= 1) { // neighbours in one row: arc underneath so the label has room
+          const dir = Math.sign(cx(b) - cx(a)), y0 = cy(a) + boxH / 2 + 3;
+          const x1 = cx(a) + dir * bw(a) * 0.28, x2 = cx(b) - dir * bw(b) * 0.28, dip = y0 + 34;
+          el("path", { ...attrs, d: `M${x1},${y0} Q${(x1 + x2) / 2},${dip + 14} ${x2},${y0 + 2}` }, svg);
+          mx = (x1 + x2) / 2; my = dip + 12;
+        } else {
+          const [x1, y1] = edgePoint(a, cx(b), cy(b)), [x2, y2] = edgePoint(b, cx(a), cy(a));
+          el("line", { ...attrs, x1, y1, x2, y2 }, svg);
+          mx = (x1 + x2) / 2; my = (y1 + y2) / 2 + (Math.abs(y1 - y2) < 4 ? -6 : 4);
+        }
+        el("text", { x: mx, y: my, "text-anchor": "middle", opacity: on ? 1 : .2, style: "font-size:11.5px;font-style:italic;font-weight:600;fill:var(--tl-ink, #a8406b);paint-order:stroke;stroke:#fff;stroke-width:4px" }, svg, label);
+      }
+      for (const key in C) {
+        const c = C[key], boxW = bw(c), x = cx(c) - boxW / 2, y = cy(c) - boxH / 2;
+        const on = !focus || focus === key || R.some(([f, t]) => (f === focus && t === key) || (t === focus && f === key));
+        const g = el("g", { opacity: on ? 1 : .3, tabindex: 0, role: "button", "aria-label": `${c.name}: ${c.ex.join(" ")}`, style: "cursor:pointer" }, svg);
+        const shared = c.papers.length > 1;
+        el("rect", { x, y, width: boxW, height: boxH, rx: 8, fill: shared ? "var(--tl-soft)" : "#fff", stroke: focus === key ? "var(--tl-ink, #a8406b)" : "var(--tl-accent)", "stroke-width": focus === key || shared ? 2 : 1.2 }, g);
+        el("text", { x: x + 10, y: y + 19, style: "font-size:13px;font-weight:700" }, g, c.name);
+        c.ex.forEach((line, i) => el("text", { x: x + 10, y: y + 36 + i * 14, style: "font-size:11.5px;fill:var(--tl-muted)" }, g, line));
+        if (shared) el("text", { x: x + boxW - 8, y: y + 19, "text-anchor": "end", style: "font-size:10px;fill:var(--tl-ink, #a8406b)" }, g, "2 papers");
+        const pick = () => { focus = focus === key ? null : key; update(); };
+        g.addEventListener("click", pick); g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); } });
+      }
+    }
+    function drawList() {
+      wrap.textContent = "";
+      const ul = el("ul", { class: "tlp-cmap-list" }, wrap);
+      for (const key in C) {
+        const c = C[key], li = el("li", {}, ul);
+        el("div", { class: "nm" }, li, c.name);
+        el("div", { class: "src" }, li, c.papers.map(id => `[${id}] ${paperName(id)}`).join(" · "));
+        el("div", { class: "ex" }, li, c.ex.join(" "));
+        R.filter(([f]) => f === key).forEach(([, t, label]) => el("div", { class: "rel" }, li, `→ ${label} ${C[t].name}`));
+      }
     }
     function update() {
-      draw();
-      if (!focus) {
-        const n = CONCEPTS.filter(isBridge).length;
-        read.textContent = `10 concepts from one study note. ${n} are shared between items, and those links are where the sources build on each other. Tap a concept or item.`;
-      } else if (focus.kind === "src") {
-        const s = SOURCES[focus.i], cs = CONCEPTS.filter(c => c.src.includes(s.id));
-        const shared = cs.filter(isBridge).map(c => c.name);
-        read.textContent = `“${s.title}” covers ${cs.length} concepts` + (shared.length ? `, and connects to other items through ${shared.join(", ")}.` : ".");
-      } else {
-        const c = CONCEPTS[focus.i];
-        read.textContent = `${c.name}: ${c.text} From ${c.src.map(id => "[" + id + "]").join(" ")}.`;
-      }
+      const narrow = root.clientWidth < 560;
+      narrow ? drawList() : drawSvg();
+      if (narrow) { read.textContent = "Seven concepts from four made-up sample papers, each with the relationships it has to concepts in other papers."; return; }
+      if (!focus) { read.textContent = "Read each arrow as a sentence, e.g. \"Steering vectors is evidence for Linear representations.\" Tap a concept to isolate its links."; return; }
+      const c = C[focus];
+      const rels = R.filter(([f, t]) => f === focus || t === focus).map(([f, t, l]) => `${C[f].name} ${l} ${C[t].name}`);
+      read.textContent = `${c.name} (${c.papers.map(id => "[" + id + "]").join(" ")}): ${rels.join("; ")}.`;
     }
+    let lastNarrow = null;
+    const ro = new ResizeObserver(() => { const n = root.clientWidth < 560; if (n !== lastNarrow) { lastNarrow = n; update(); } });
+    ro.observe(root);
     update();
   }
 
@@ -291,7 +313,7 @@
   const NOTES = {
     "rl-race": "A small version of the interactive training chart in the post.",
     "absenteeism-forecast": "A small version of the school forecast chart in the post. School-level rates only.",
-    "bookmark-map": "Concepts from one study note in the app, linked to the saved items that cite them. Uses the post's made-up sample library. Try the full Study page in the post's prototype.",
+    "bookmark-map": "How the app's study notes connect ideas across saved papers, shown on the post's made-up sample papers. Try the full Study page in the post's prototype.",
   };
   const GUESS_NOTES = {
     pm25: "This project had no interactive chart, so this one was made for this page from Tables 1 and 2 of the report.",

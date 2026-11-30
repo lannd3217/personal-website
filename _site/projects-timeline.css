@@ -206,3 +206,18 @@ body:has(.tl-list) { background: var(--tl-page, #fff7fa); }
 .tl-tags .listing-category { background: var(--tl-soft); border-color: var(--tl-line); color: var(--tl-ink); }
 .tl-guess { border-color: var(--tl-accent); }
 .tl-preview { border-color: var(--tl-line); }
+
+/* A card whose preview needs the full width (concept map): text on top, graphic below */
+@media (min-width: 992px) {
+  .tl-card-wide { grid-template-columns: minmax(0, 1fr); }
+  .tl-card-wide .tl-text { max-width: 46rem; }
+}
+
+/* Concept relationship map (Personal Knowledge Collection) */
+.tlp-cmap-list { list-style: none; margin: .25rem 0 0; padding: 0; display: grid; gap: .55rem; }
+.tlp-cmap-list li { border: 1px solid var(--tl-line); border-left: 3px solid var(--tl-accent); border-radius: 6px; padding: .45rem .6rem; background: var(--tl-surface); }
+.tlp-cmap-list .nm { font-weight: 600; font-size: .9rem; }
+.tlp-cmap-list .src { font-size: .72rem; color: var(--tl-muted); }
+.tlp-cmap-list .ex { font-size: .82rem; margin: .1rem 0 .2rem; }
+.tlp-cmap-list .rel { font-size: .8rem; color: var(--tl-ink, #a8406b); }
+.tlp-cmap-svg text { fill: currentColor; }

@@ -13,6 +13,7 @@ timeline:
   sort: "2026-11-30"
   takeaway: "One library for links from X, Substack, Facebook and the web. Claude shelves each item, writes a plain-language TL;DR, and consolidates a handful of saved items into a study note of mental models, debates and practice questions."
   preview: bookmark-map
+  preview-wide: true
 resources:
   - app-demo/*
 ---
