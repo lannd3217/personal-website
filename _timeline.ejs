@@ -12,7 +12,7 @@ let lastYear = null;
 <% for (const item of sorted) { const t = tl(item); const y = year(item); const firstOfYear = y !== lastYear; lastYear = y; %>
 <article class="tl-item<%= firstOfYear ? ' tl-first-of-year' : '' %>" <%= metadataAttrs(item) %>>
 <div class="tl-rail" aria-hidden="true"><% if (firstOfYear) { %><span class="tl-year"><%= y %></span><% } %><span class="tl-node"></span></div>
-<div class="tl-card">
+<div class="tl-card<%= t['preview-wide'] ? " tl-card-wide" : "" %>">
 <div class="tl-text">
 <p class="tl-when"><%= t.when || "" %><% if (t['date-guess']) { %> <span class="tl-guess" title="Approximate date, to be confirmed">approx.</span><% } %></p>
 <h3 class="no-anchor tl-title"><a href="<%- item.path %>" class="no-external"><%= item.title %></a></h3>
