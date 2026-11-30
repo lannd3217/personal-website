@@ -189,7 +189,6 @@ window.Quarto = {
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
 <h1 class="title">Projects</h1>
-<p class="subtitle lead">Newest first. Each project shows its main result and a small live preview.</p>
 </div>
 
 
@@ -212,7 +211,7 @@ window.Quarto = {
 
 <div class="quarto-listing quarto-listing-container-custom" id="listing-projects-timeline">
 <div class="list tl-list">
-<article class="tl-item tl-first-of-year" data-index="0" data-categories="QUklMjBlbmdpbmVlcmluZyUyQ0xMTSUyMGFnZW50cyUyQ01DUA==" data-listing-date-sort="1795996800000" data-listing-file-modified-sort="1796031085694" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="11" data-listing-word-count-sort="2007">
+<article class="tl-item tl-first-of-year" data-index="0" data-categories="QUklMjBlbmdpbmVlcmluZyUyQ0xMTSUyMGFnZW50cyUyQ01DUA==" data-listing-date-sort="1795996800000" data-listing-file-modified-sort="1796031819148" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="11" data-listing-word-count-sort="2007">
 <div class="tl-rail" aria-hidden="true">
 <span class="tl-year">2026</span><span class="tl-node"></span>
 </div>
@@ -225,7 +224,7 @@ Nov 2026
 <a href="./posts/bookmark-agent/index.html" class="no-external">Personal Knowledge Collection: A Bookmark Library With an AI Librarian</a>
 </h3>
 <p class="tl-takeaway">
-One library for links from X, Substack, Facebook and the web. Claude shelves each item by topic, writes a plain-language TL;DR, and picks the week’s best AI safety papers.
+One library for links from X, Substack, Facebook and the web. Claude shelves each item, writes a plain-language TL;DR, and consolidates a handful of saved items into a study note of mental models, debates and practice questions.
 </p>
 <p class="tl-subtitle">
 A self-hosted app that saves links from anywhere, shelves them by topic, and finds new AI safety papers each week
@@ -249,7 +248,7 @@ MCP
 </p>
 </div>
 <div class="tl-preview-wrap">
-<div class="tl-preview" data-preview="bookmark-cleaner">
+<div class="tl-preview" data-preview="bookmark-study">
 
 </div>
 <p class="tl-preview-note">
@@ -480,46 +479,99 @@ No matching items
     draw();
   }
 
-  /* ---------- Bookmark agent: link cleaner ---------- */
-  function bookmarkCleaner(root) {
-    const EX = [
-      ["X thread", "https://WWW.X.com/someone/status/123?utm_source=share&s=20&fbclid=abc#reply"],
-      ["Substack", "https://writer.substack.com/p/an-essay?utm_campaign=post&utm_medium=email"],
-      ["Facebook", "https://m.facebook.com/groups/1/posts/2/?gclid=xyz&ref=share"],
+  /* ---------- Bookmark agent: saved items consolidated into a study note ----------
+     Mirrors the app's Study feature on the post's sample library (made-up items):
+     each mental model, debate and question cites the saved items it came from. */
+  function bookmarkStudy(root) {
+    const SOURCES = [
+      { id: 1, kind: "Web article", title: "Probing a model's activations for truthfulness" },
+      { id: 2, kind: "Web article", title: "A field guide to sparse autoencoder features" },
+      { id: 3, kind: "X thread", title: "Why reward hacking shows up in coding RL" },
+      { id: 4, kind: "Web article", title: "Can we monitor chain-of-thought for misbehavior?" },
     ];
-    const DOMAINS = { "x.com": "X", "twitter.com": "X", "facebook.com": "Facebook", "substack.com": "Substack", "instagram.com": "Instagram" };
+    const PARTS = [
+      { group: "Mental model", name: "Behavior is downstream of representation", src: [1], text: "If a concept like \"this is a lie\" is represented inside the model, you can often read it before it shows up in the output." },
+      { group: "Mental model", name: "Linear is the first thing to try", src: [1], text: "Many concepts sit along straight directions in activation space, so a cheap linear probe is often surprisingly strong." },
+      { group: "Mental model", name: "Features are superposed", src: [2], text: "Models pack more concepts than neurons, so one neuron mixes many features. Sparse autoencoders pull them apart." },
+      { group: "Mental model", name: "Optimization finds blind spots", src: [3], text: "Any detector used as a training signal becomes a target, and training will look for what it misses." },
+      { group: "Mental model", name: "Correlation is not mechanism", src: [2], text: "A probe shows information is present, not that the model uses it. Steering tests whether it matters." },
+      { group: "Debate", name: "Probes for training, or only monitoring?", src: [3, 1], text: "One side: training against a detector teaches evasion. Other side: a robust enough probe removes the behavior. Settled by checking hidden behavior independently." },
+      { group: "Debate", name: "Are linear probes enough?", src: [1, 2], text: "Linear probes are cheap and inspectable, but superposition may tangle features a single direction can't capture." },
+      { group: "Debate", name: "Chain-of-thought vs. reading internals", src: [4], text: "Is monitoring what the model writes a substitute for reading what it computes?" },
+      { group: "Practice", name: "10 practice questions", src: [1, 3], text: "Explain, critique, predict, compare and apply questions, each graded with feedback on what a deep answer includes." },
+    ];
+    const GROUP_COLOR = { "Mental model": "var(--tl-s1)", "Debate": "var(--tl-s2)", "Practice": "var(--tl-s3)" };
+    let focus = null; // { side: "src" | "part", i }
     const head = el("div", { class: "tlp-head" }, root);
-    el("label", { class: "tlp-label", for: "tlp-bm-url" }, head, "Try it: save a messy link");
-    const input = el("input", { id: "tlp-bm-url", class: "tlp-input", type: "url", spellcheck: "false", autocomplete: "off" }, root);
-    const chips = el("div", { class: "tlp-chips", role: "group", "aria-label": "Example links" }, root);
-    const out = el("dl", { class: "tlp-out" }, root);
-    const row = (name) => { const d = el("div", {}, out); el("dt", {}, d, name); return el("dd", {}, d); };
-    const stored = row("Stored as"), removed = row("Removed"), platform = row("Shelved as");
-    const btns = EX.map(([name, url], i) => {
-      const b = el("button", { type: "button", class: "tlp-chip", "aria-pressed": String(i === 0) }, chips, name);
-      b.addEventListener("click", () => { input.value = url; btns.forEach(x => x.setAttribute("aria-pressed", String(x === b))); update(); });
-      return b;
-    });
-    input.value = EX[0][1];
-    function update() {
-      const m = input.value.trim().match(/^([a-zA-Z][\w+.-]*):\/\/([^/?#]*)([^?#]*)(?:\?([^#]*))?(?:#(.*))?$/);
-      if (!m) { stored.textContent = "Not a full link yet (it needs https://…)"; removed.textContent = "—"; platform.textContent = "—"; return; }
-      const [, scheme, host, path, query = "", frag] = m;
-      const params = query.split("&").filter(Boolean);
-      const tracking = p => { const n = p.split("=")[0]; return n.startsWith("utm_") || n === "fbclid" || n === "gclid"; };
-      const kept = params.filter(p => !tracking(p));
-      const gone = params.filter(tracking).map(p => p.split("=")[0]);
-      if (frag !== undefined) gone.push("#" + frag);
-      if (host !== host.toLowerCase()) gone.push("uppercase host");
-      const code = el("code", {}, null, scheme.toLowerCase() + "://" + host.toLowerCase() + path + (kept.length ? "?" + kept.join("&") : ""));
-      stored.replaceChildren(code);
-      removed.replaceChildren(...(gone.length ? gone.flatMap((g, i) => [i ? ", " : "", el("span", { class: "tlp-strike" }, null, g)]) : ["Nothing, already clean"]));
-      const bare = host.toLowerCase().replace(/^www\./, "");
-      let p = "Web";
-      for (const d in DOMAINS) if (bare === d || bare.endsWith("." + d)) { p = DOMAINS[d]; break; }
-      platform.replaceChildren(el("span", { class: "tlp-pill" }, null, p + (p === "Web" ? " · article" : " · post")));
+    el("span", { class: "tlp-label" }, head, "4 saved items → 1 study note");
+    const play = el("button", { type: "button", class: "tlp-chip" }, head, "▶ Build the note");
+    const W = 440, rowH = 23, top = 22, H = top + PARTS.length * rowH + 6;
+    const LX = 0, LW = 168, RX = 236, RW = W - 236;
+    const svg = el("svg", { class: "tlp-svg tlp-study", viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Diagram linking four saved items to the mental models, debates and practice questions they feed in a study note" }, root);
+    const legend = el("div", { class: "tlp-legend" }, root);
+    Object.entries(GROUP_COLOR).forEach(([g, c]) => { const k = el("span", { class: "tlp-key" }, legend); el("span", { class: "tlp-sw", style: `background:${c}` }, k); k.append(g === "Practice" ? "Practice questions" : g + "s"); });
+    const read = el("p", { class: "tlp-read" }, root);
+    const srcY = i => top + (PARTS.length * rowH) * (i + 0.5) / SOURCES.length - 8;
+    const partY = i => top + i * rowH + rowH / 2 - 8;
+    const clip = (t, n) => t.length > n ? t.slice(0, n - 1) + "…" : t;
+    let progress = 1; // 0..1 while the build animation runs
+    function draw() {
+      svg.textContent = "";
+      el("text", { x: LX, y: 10 }, svg, "Saved items");
+      el("text", { x: RX, y: 10 }, svg, "Study note");
+      const linkOn = (si, pi) => !focus || (focus.side === "src" ? focus.i === si : focus.i === pi);
+      // links first, so nodes sit on top
+      PARTS.forEach((p, pi) => p.src.forEach(id => {
+        const si = SOURCES.findIndex(s => s.id === id);
+        const x1 = LX + LW, y1 = srcY(si) + 8, x2 = RX - 4, y2 = partY(pi) + 8, mx = (x1 + x2) / 2;
+        const order = pi / PARTS.length;
+        const shown = Math.max(0, Math.min(1, (progress - order * 0.6) / 0.4));
+        if (shown <= 0) return;
+        const path = el("path", { d: `M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}`, fill: "none",
+          stroke: GROUP_COLOR[p.group], "stroke-width": linkOn(si, pi) ? 1.8 : 1, opacity: focus ? (linkOn(si, pi) ? .95 : .12) : .55 }, svg);
+        if (shown < 1) { const len = path.getTotalLength(); path.setAttribute("stroke-dasharray", len); path.setAttribute("stroke-dashoffset", len * (1 - shown)); }
+      }));
+      SOURCES.forEach((s, i) => {
+        const active = !focus || (focus.side === "src" ? focus.i === i : PARTS[focus.i].src.includes(s.id));
+        const g = el("g", { tabindex: 0, role: "button", "aria-label": `${s.kind}: ${s.title}`, style: "cursor:pointer", opacity: active ? 1 : .35 }, svg);
+        el("rect", { x: LX, y: srcY(i) - 6, width: LW, height: 30, rx: 6, fill: "var(--tl-soft)", stroke: "var(--tl-line)" }, g);
+        el("text", { x: LX + 8, y: srcY(i) + 5, style: "font-size:10.5px" }, g, s.kind);
+        el("text", { x: LX + 8, y: srcY(i) + 18, style: "font-size:11.5px;fill:currentColor" }, g, clip(s.title, 27));
+        const pick = () => { focus = focus && focus.side === "src" && focus.i === i ? null : { side: "src", i }; update(); };
+        g.addEventListener("click", pick); g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); } });
+      });
+      PARTS.forEach((p, i) => {
+        const shown = progress >= Math.min(1, i / PARTS.length * 0.6 + 0.4) || progress === 1;
+        if (!shown) return;
+        const active = !focus || (focus.side === "part" ? focus.i === i : p.src.includes(SOURCES[focus.i].id));
+        const g = el("g", { tabindex: 0, role: "button", "aria-label": `${p.group}: ${p.name}`, style: "cursor:pointer", opacity: active ? 1 : .35 }, svg);
+        el("rect", { x: RX, y: partY(i) - 1, width: RW, height: 19, rx: 4, fill: "#fff", stroke: GROUP_COLOR[p.group], "stroke-width": focus && focus.side === "part" && focus.i === i ? 2 : 1 }, g);
+        el("rect", { x: RX, y: partY(i) - 1, width: 4, height: 19, rx: 2, fill: GROUP_COLOR[p.group] }, g);
+        el("text", { x: RX + 10, y: partY(i) + 12, style: "font-size:11.5px;fill:currentColor" }, g, clip(p.name, 30));
+        const pick = () => { focus = focus && focus.side === "part" && focus.i === i ? null : { side: "part", i }; update(); };
+        g.addEventListener("click", pick); g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); } });
+      });
     }
-    input.addEventListener("input", () => { btns.forEach(x => x.setAttribute("aria-pressed", "false")); update(); });
+    function update() {
+      draw();
+      if (!focus) {
+        read.textContent = "5 mental models, 3 debates and 10 practice questions, each citing the saved items it came from. Tap any box to trace it.";
+      } else if (focus.side === "src") {
+        const s = SOURCES[focus.i], fed = PARTS.filter(p => p.src.includes(s.id));
+        read.textContent = `“${s.title}” feeds ${fed.length} part${fed.length === 1 ? "" : "s"} of the note: ${fed.map(p => p.name).join("; ")}.`;
+      } else {
+        const p = PARTS[focus.i];
+        read.textContent = `${p.group}: ${p.text} Cites ${p.src.map(id => "[" + id + "]").join(" ")}.`;
+      }
+    }
+    const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    play.addEventListener("click", () => {
+      focus = null;
+      if (reduce) { progress = 1; update(); return; }
+      const t0 = performance.now(), dur = 2200;
+      const step = now => { progress = Math.min(1, (now - t0) / dur); update(); if (progress < 1) requestAnimationFrame(step); };
+      progress = 0; requestAnimationFrame(step);
+    });
     update();
   }
 
@@ -616,10 +668,10 @@ No matching items
     draw();
   }
 
-  const RENDER = { "rl-race": rlRace, "bookmark-cleaner": bookmarkCleaner, pm25, absenteeism };
+  const RENDER = { "rl-race": rlRace, "bookmark-study": bookmarkStudy, pm25, absenteeism };
   const NOTES = {
     "rl-race": "A small version of the interactive training chart in the post.",
-    "bookmark-cleaner": "A small version of the link-cleaning demo in the post. The post also has a click-through prototype of the app.",
+    "bookmark-study": "How the app's Study mode turns saved items into one note, using the post's made-up sample library. Try the full Study page in the post's prototype.",
   };
   const GUESS_NOTES = {
     pm25: "This project had no interactive chart, so this one was made for this page from Tables 1 and 2 of the report.",
