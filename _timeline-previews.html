@@ -197,7 +197,7 @@
         if (v % 50 === 0) el("text", { x: M.l - 6, y: y(v) + 4, "text-anchor": "end" }, svg, v + "%");
       }
       YEARS.forEach((yr, i) => el("text", { x: x(i), y: H - 6, "text-anchor": "middle" }, svg, yr));
-      for (const name in SCHOOLS) if (name !== pick) line(SCHOOLS[name], { stroke: "#ced4da", "stroke-width": 1 });
+      for (const name in SCHOOLS) if (name !== pick) line(SCHOOLS[name], { stroke: "#f1cddb", "stroke-width": 1 });
       line(ALL, { stroke: "var(--tl-s1)", "stroke-width": 2.5 });
       ALL.forEach((v, i) => el("circle", { cx: x(i), cy: y(v), r: 3, fill: "var(--tl-s1)" }, svg));
       if (pick) {
@@ -206,7 +206,7 @@
         const peak = Math.max(...SCHOOLS[pick]), at = YEARS[SCHOOLS[pick].indexOf(peak)];
         read.innerHTML = `<span style="color:var(--tl-s2);font-weight:600">${pick}</span> peaked at ${peak}% in ${at}. <span style="color:var(--tl-s1);font-weight:600">All seven schools</span>: ${ALL[5]}% in 22-23.`;
       } else {
-        read.innerHTML = `<span style="color:var(--tl-s1);font-weight:600">All seven schools</span> in blue. Pick a school to compare.`;
+        read.innerHTML = `<span style="color:var(--tl-s1);font-weight:600">All seven schools</span> in pink. Pick a school to compare.`;
       }
     }
     draw();

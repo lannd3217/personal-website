@@ -216,14 +216,14 @@ window.Quarto = {
 
 <div class="quarto-listing quarto-listing-container-custom" id="listing-projects-timeline">
 <div class="list tl-list">
-<article class="tl-item tl-first-of-year" data-index="0" data-categories="QUklMjBhZ2VudHMlMkN3ZWIlMjBhcHAlMkNpbnRlcmFjdGl2ZQ==" data-listing-date-sort="1795996800000" data-listing-file-modified-sort="1796030131563" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="11" data-listing-word-count-sort="2007">
+<article class="tl-item tl-first-of-year" data-index="0" data-categories="QUklMjBhZ2VudHMlMkN3ZWIlMjBhcHAlMkNpbnRlcmFjdGl2ZQ==" data-listing-date-sort="1795996800000" data-listing-file-modified-sort="1796030498886" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="11" data-listing-word-count-sort="2007">
 <div class="tl-rail" aria-hidden="true">
 <span class="tl-year">2026</span><span class="tl-node"></span>
 </div>
 <div class="tl-card">
 <div class="tl-text">
 <p class="tl-when">
-Nov 2026 <span class="tl-guess" title="Approximate date, to be confirmed">approx.</span>
+Nov 2026
 </p>
 <h3 class="no-anchor tl-title">
 <a href="./posts/bookmark-agent/index.html" class="no-external">Personal Knowledge Collection: A Bookmark Library With an AI Librarian</a>
@@ -308,14 +308,14 @@ A small version of the interactive chart in the post.
 </div>
 </div>
 </article>
-<article class="tl-item tl-first-of-year" data-index="2" data-categories="ZGF0YSUyMGFuYWx5c2lzJTJDbWFjaGluZSUyMGxlYXJuaW5n" data-listing-date-sort="1742428800000" data-listing-file-modified-sort="1796030131572" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="15" data-listing-word-count-sort="3000">
+<article class="tl-item tl-first-of-year" data-index="2" data-categories="ZGF0YSUyMGFuYWx5c2lzJTJDbWFjaGluZSUyMGxlYXJuaW5n" data-listing-date-sort="1742428800000" data-listing-file-modified-sort="1796030498889" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="15" data-listing-word-count-sort="3000">
 <div class="tl-rail" aria-hidden="true">
 <span class="tl-year">2025</span><span class="tl-node"></span>
 </div>
 <div class="tl-card">
 <div class="tl-text">
 <p class="tl-when">
-Early 2025 <span class="tl-guess" title="Approximate date, to be confirmed">approx.</span>
+Early 2025
 </p>
 <h3 class="no-anchor tl-title">
 <a href="./posts/chronic-absenteeism/DataExploration.html" class="no-external">A Comprehensive Exploration of Chronic Absenteeism Data Across Seven Schools</a>
@@ -590,7 +590,7 @@ No matching items
         if (v % 50 === 0) el("text", { x: M.l - 6, y: y(v) + 4, "text-anchor": "end" }, svg, v + "%");
       }
       YEARS.forEach((yr, i) => el("text", { x: x(i), y: H - 6, "text-anchor": "middle" }, svg, yr));
-      for (const name in SCHOOLS) if (name !== pick) line(SCHOOLS[name], { stroke: "#ced4da", "stroke-width": 1 });
+      for (const name in SCHOOLS) if (name !== pick) line(SCHOOLS[name], { stroke: "#f1cddb", "stroke-width": 1 });
       line(ALL, { stroke: "var(--tl-s1)", "stroke-width": 2.5 });
       ALL.forEach((v, i) => el("circle", { cx: x(i), cy: y(v), r: 3, fill: "var(--tl-s1)" }, svg));
       if (pick) {
@@ -599,7 +599,7 @@ No matching items
         const peak = Math.max(...SCHOOLS[pick]), at = YEARS[SCHOOLS[pick].indexOf(peak)];
         read.innerHTML = `<span style="color:var(--tl-s2);font-weight:600">${pick}</span> peaked at ${peak}% in ${at}. <span style="color:var(--tl-s1);font-weight:600">All seven schools</span>: ${ALL[5]}% in 22-23.`;
       } else {
-        read.innerHTML = `<span style="color:var(--tl-s1);font-weight:600">All seven schools</span> in blue. Pick a school to compare.`;
+        read.innerHTML = `<span style="color:var(--tl-s1);font-weight:600">All seven schools</span> in pink. Pick a school to compare.`;
       }
     }
     draw();
