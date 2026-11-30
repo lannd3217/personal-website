@@ -8,6 +8,12 @@ categories:
   - web app
   - interactive
 image: thumbnail.jpg
+timeline:
+  when: "Nov 2026"
+  sort: "2026-11-30"
+  date-guess: true
+  takeaway: "One library for links from X, Substack, Facebook and the web. Claude shelves each item by topic, writes a plain-language TL;DR, and picks the week's best AI safety papers."
+  preview: bookmark-cleaner
 resources:
   - app-demo/*
 ---

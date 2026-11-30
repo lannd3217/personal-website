@@ -4,6 +4,13 @@ format: html
 title: "Inference and Prediction of PM2.5 Exposure on Youth’s Mobility Outcomes"
 authour: "Lan Dinh, Faith Dennis, Huy Dao, Anand Shankar"
 image: "AirPollutionLA.webp"
+date: 2024-12-16
+timeline:
+  when: "Dec 2024"
+  sort: "2024-12-16"
+  takeaway: "Poor county air quality (PM2.5 of 12 or more) had a small negative effect on children's adult income rank, from −0.11 to −0.19 across parental income groups. Air quality alone beat a naive predictor by 30 to 70%."
+  preview: pm25
+  preview-guess: true
 categories:
   - causal inference
 ---

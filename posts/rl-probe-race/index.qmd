@@ -8,6 +8,11 @@ categories:
   - interpretability
   - interactive
 image: thumbnail.png
+timeline:
+  when: "Sep – Oct 2026"
+  sort: "2026-10-03"
+  takeaway: "A probe trained on other models' hacks held real hacking at about 0 to 3% for 800 steps. Linear probes trained on the model's own hacks were beaten, at steps 55 and 135."
+  preview: rl-race
 ---
 
 ::: {.callout-note appearance="simple"}
