@@ -11,7 +11,7 @@
     "href": "projects.html",
     "title": "Projects",
     "section": "",
-    "text": "A Comprehensive Exploration of Chronic Absenteeism Data Across Seven Schools\n\n\n\n\n\n\ndata analysis\n\n\nmachine learning\n\n\n\n\n\n\n\n\n\nLan Dinh\n\n\n\n\n\n\n\n\n\n\n\n\nInference and Prediction of PM2.5 Exposure on Youth’s Mobility Outcomes\n\n\n\n\n\n\ncausal inference\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nCan a Model Learn to Hide Its Cheating From a Lie Detector?\n\n\nAn interactive look at reward hacking versus activation probes during RL training\n\n\n\nreinforcement learning\n\n\ninterpretability\n\n\ninteractive\n\n\n\nA model is trained with RL on a coding task it can cheat on, while a probe reading its activations penalises cheating. Slide through training to see which probes held and which the model learned to slip past.\n\n\n\n\n\nNov 30, 2026\n\n\n\n\n\n\n\n\n\n\n\n\nPersonal Knowledge Collection: A Bookmark Library With an AI Librarian\n\n\nA self-hosted app that saves links from anywhere, shelves them by topic, and finds new AI safety papers each week\n\n\n\nAI agents\n\n\nweb app\n\n\ninteractive\n\n\n\nA FastAPI app that collects links from X, Substack, Facebook and the web, sorts them onto topic shelves with Claude, writes plain-language TL;DRs, and builds a weekly AI safety paper digest. Try the link cleaner and the digest ranking below.\n\n\n\n\n\nNov 30, 2026\n\n\n\n\n\n\nNo matching items"
+    "text": "A Comprehensive Exploration of Chronic Absenteeism Data Across Seven Schools\n\n\n\n\n\n\ndata analysis\n\n\nmachine learning\n\n\n\n\n\n\n\n\n\nLan Dinh\n\n\n\n\n\n\n\n\n\n\n\n\nInference and Prediction of PM2.5 Exposure on Youth’s Mobility Outcomes\n\n\n\n\n\n\ncausal inference\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nCan a Model Learn to Hide Its Cheating From a Lie Detector?\n\n\nAn interactive look at reward hacking versus activation probes during RL training\n\n\n\nreinforcement learning\n\n\ninterpretability\n\n\ninteractive\n\n\n\nA model is trained with RL on a coding task it can cheat on, while a probe reading its activations penalises cheating. Slide through training to see which probes held and which the model learned to slip past.\n\n\n\n\n\nNov 30, 2026\n\n\n\n\n\n\n\n\n\n\n\n\nPersonal Knowledge Collection: A Bookmark Library With an AI Librarian\n\n\nA self-hosted app that saves links from anywhere, shelves them by topic, and finds new AI safety papers each week\n\n\n\nAI agents\n\n\nweb app\n\n\ninteractive\n\n\n\nA FastAPI app that collects links from X, Substack, Facebook and the web, sorts them onto topic shelves with Claude, writes plain-language TL;DRs, and builds a weekly AI safety paper digest. Click through a working prototype of the app on this page.\n\n\n\n\n\nNov 30, 2026\n\n\n\n\n\n\nNo matching items"
   },
   {
     "objectID": "posts/chronic-absenteeism/DataExploration.html",
@@ -151,14 +151,14 @@
     "href": "posts/bookmark-agent/index.html",
     "title": "Personal Knowledge Collection: A Bookmark Library With an AI Librarian",
     "section": "",
-    "text": "Code: github.com/lannd3217/bookmark-agent. The app is single-user and sits behind a login, so there’s no public instance. The screenshots and demos on this page use made-up sample items, not my real library."
+    "text": "Code: github.com/lannd3217/bookmark-agent. The real app is single-user and sits behind a login, so the prototype, screenshots and demos on this page use made-up sample items, not my real library."
   },
   {
     "objectID": "posts/bookmark-agent/index.html#why-i-built-it",
     "href": "posts/bookmark-agent/index.html#why-i-built-it",
     "title": "Personal Knowledge Collection: A Bookmark Library With an AI Librarian",
     "section": "Why I built it",
-    "text": "Why I built it\nI save a lot of things: papers, X threads, Substack essays, Facebook posts, and they end up scattered across five apps where I never see them again. I wanted one place that keeps all of it, sorts it without me filing anything by hand, and helps me actually read and learn from it.\n\n\n\nThe home page: an Ask box over the library, a save button, and recent items."
+    "text": "Why I built it\nI save a lot of things: papers, X threads, Substack essays, Facebook posts, and they end up scattered across five apps where I never see them again. I wanted one place that keeps all of it, sorts it without me filing anything by hand, and helps me actually read and learn from it."
   },
   {
     "objectID": "posts/bookmark-agent/index.html#what-it-does",
@@ -194,5 +194,12 @@
     "title": "Personal Knowledge Collection: A Bookmark Library With an AI Librarian",
     "section": "What’s next",
     "text": "What’s next\n\nBetter extraction for social posts, which often hide their text behind a login.\nLetting the digest learn from which picks I actually read."
+  },
+  {
+    "objectID": "posts/bookmark-agent/index.html#try-the-app",
+    "href": "posts/bookmark-agent/index.html#try-the-app",
+    "title": "Personal Knowledge Collection: A Bookmark Library With an AI Librarian",
+    "section": "Try the app",
+    "text": "Try the app\nThis is a click-through prototype built from the app’s real pages. It runs entirely in your browser on a small sample library, so you can ask a question, save a link, browse the shelves, open a TL;DR, and work through a study note. The AI responses are pre-written stand-ins, since the real ones need my login and API key.\n\n  \n    Personal Knowledge Collection · prototype\n    Open full screen ↗\n  \n  \n\nThings to try: ask \"what have I saved about probes?\", open Library and click an item, or open Study and answer a practice question. Reset demo in the app's menu starts over."
   }
 ]

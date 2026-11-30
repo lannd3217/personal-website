@@ -2,23 +2,39 @@
 title: "Personal Knowledge Collection: A Bookmark Library With an AI Librarian"
 subtitle: "A self-hosted app that saves links from anywhere, shelves them by topic, and finds new AI safety papers each week"
 date: 2026-11-30
-description: "A FastAPI app that collects links from X, Substack, Facebook and the web, sorts them onto topic shelves with Claude, writes plain-language TL;DRs, and builds a weekly AI safety paper digest. Try the link cleaner and the digest ranking below."
+description: "A FastAPI app that collects links from X, Substack, Facebook and the web, sorts them onto topic shelves with Claude, writes plain-language TL;DRs, and builds a weekly AI safety paper digest. Click through a working prototype of the app on this page."
 categories:
   - AI agents
   - web app
   - interactive
 image: thumbnail.jpg
+resources:
+  - app-demo/*
 ---
 
 ::: {.callout-note appearance="simple"}
-Code: [github.com/lannd3217/bookmark-agent](https://github.com/lannd3217/bookmark-agent). The app is single-user and sits behind a login, so there's no public instance. The screenshots and demos on this page use made-up sample items, not my real library.
+Code: [github.com/lannd3217/bookmark-agent](https://github.com/lannd3217/bookmark-agent). The real app is single-user and sits behind a login, so the prototype, screenshots and demos on this page use made-up sample items, not my real library.
 :::
+
+## Try the app
+
+This is a click-through prototype built from the app's real pages. It runs entirely in your browser on a small sample library, so you can ask a question, save a link, browse the shelves, open a TL;DR, and work through a study note. The AI responses are pre-written stand-ins, since the real ones need my login and API key.
+
+```{=html}
+<div class="bm-proto">
+  <div class="bm-proto-bar">
+    <span>Personal Knowledge Collection · prototype</span>
+    <a href="app-demo/index.html" target="_blank" rel="noopener">Open full screen ↗</a>
+  </div>
+  <iframe src="app-demo/index.html" title="Click-through prototype of the Personal Knowledge Collection app, with sample data" loading="lazy"></iframe>
+</div>
+<p class="bm-proto-hint">Things to try: ask "what have I saved about probes?", open <em>Library</em> and click an item, or open <em>Study</em> and answer a practice question. <em>Reset demo</em> in the app's menu starts over.</p>
+```
+
 
 ## Why I built it
 
 I save a lot of things: papers, X threads, Substack essays, Facebook posts, and they end up scattered across five apps where I never see them again. I wanted one place that keeps all of it, sorts it without me filing anything by hand, and helps me actually read and learn from it.
-
-![The home page: an Ask box over the library, a save button, and recent items.](home.jpg){.bm-shot fig-alt="Dark-themed home page titled Personal Knowledge Collection, with an Ask box, a Save a link button and a list of recently saved sample items."}
 
 ## What it does
 

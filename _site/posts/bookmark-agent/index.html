@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 <meta name="dcterms.date" content="2026-11-30">
-<meta name="description" content="A FastAPI app that collects links from X, Substack, Facebook and the web, sorts them onto topic shelves with Claude, writes plain-language TL;DRs, and builds a weekly AI safety paper digest. Try the link cleaner and the digest ranking below.">
+<meta name="description" content="A FastAPI app that collects links from X, Substack, Facebook and the web, sorts them onto topic shelves with Claude, writes plain-language TL;DRs, and builds a weekly AI safety paper digest. Click through a working prototype of the app on this page.">
 
 <title>Personal Knowledge Collection: A Bookmark Library With an AI Librarian – Lan Dinh</title>
 <style>
@@ -129,7 +129,7 @@ ul.task-list li input[type="checkbox"] {
             <p class="subtitle lead">A self-hosted app that saves links from anywhere, shelves them by topic, and finds new AI safety papers each week</p>
                   <div>
         <div class="description">
-          A FastAPI app that collects links from X, Substack, Facebook and the web, sorts them onto topic shelves with Claude, writes plain-language TL;DRs, and builds a weekly AI safety paper digest. Try the link cleaner and the digest ranking below.
+          A FastAPI app that collects links from X, Substack, Facebook and the web, sorts them onto topic shelves with Claude, writes plain-language TL;DRs, and builds a weekly AI safety paper digest. Click through a working prototype of the app on this page.
         </div>
       </div>
                           <div class="quarto-categories">
@@ -163,7 +163,8 @@ ul.task-list li input[type="checkbox"] {
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#why-i-built-it" id="toc-why-i-built-it" class="nav-link active" data-scroll-target="#why-i-built-it">Why I built it</a></li>
+  <li><a href="#try-the-app" id="toc-try-the-app" class="nav-link active" data-scroll-target="#try-the-app">Try the app</a></li>
+  <li><a href="#why-i-built-it" id="toc-why-i-built-it" class="nav-link" data-scroll-target="#why-i-built-it">Why I built it</a></li>
   <li><a href="#what-it-does" id="toc-what-it-does" class="nav-link" data-scroll-target="#what-it-does">What it does</a></li>
   <li><a href="#try-it-cleaning-a-saved-link" id="toc-try-it-cleaning-a-saved-link" class="nav-link" data-scroll-target="#try-it-cleaning-a-saved-link">Try it: cleaning a saved link</a></li>
   <li><a href="#try-it-ranking-the-weekly-digest" id="toc-try-it-ranking-the-weekly-digest" class="nav-link" data-scroll-target="#try-it-ranking-the-weekly-digest">Try it: ranking the weekly digest</a></li>
@@ -185,19 +186,25 @@ ul.task-list li input[type="checkbox"] {
 <i class="callout-icon"></i>
 </div>
 <div class="callout-body-container">
-<p>Code: <a href="https://github.com/lannd3217/bookmark-agent">github.com/lannd3217/bookmark-agent</a>. The app is single-user and sits behind a login, so there’s no public instance. The screenshots and demos on this page use made-up sample items, not my real library.</p>
+<p>Code: <a href="https://github.com/lannd3217/bookmark-agent">github.com/lannd3217/bookmark-agent</a>. The real app is single-user and sits behind a login, so the prototype, screenshots and demos on this page use made-up sample items, not my real library.</p>
 </div>
 </div>
 </div>
+<section id="try-the-app" class="level2">
+<h2 class="anchored" data-anchor-id="try-the-app">Try the app</h2>
+<p>This is a click-through prototype built from the app’s real pages. It runs entirely in your browser on a small sample library, so you can ask a question, save a link, browse the shelves, open a TL;DR, and work through a study note. The AI responses are pre-written stand-ins, since the real ones need my login and API key.</p>
+<div class="bm-proto">
+  <div class="bm-proto-bar">
+    <span>Personal Knowledge Collection · prototype</span>
+    <a href="app-demo/index.html" target="_blank" rel="noopener">Open full screen ↗</a>
+  </div>
+  <iframe src="app-demo/index.html" title="Click-through prototype of the Personal Knowledge Collection app, with sample data" loading="lazy"></iframe>
+</div>
+<p class="bm-proto-hint">Things to try: ask "what have I saved about probes?", open <em>Library</em> and click an item, or open <em>Study</em> and answer a practice question. <em>Reset demo</em> in the app's menu starts over.</p>
+</section>
 <section id="why-i-built-it" class="level2">
 <h2 class="anchored" data-anchor-id="why-i-built-it">Why I built it</h2>
 <p>I save a lot of things: papers, X threads, Substack essays, Facebook posts, and they end up scattered across five apps where I never see them again. I wanted one place that keeps all of it, sorts it without me filing anything by hand, and helps me actually read and learn from it.</p>
-<div class="quarto-figure quarto-figure-center">
-<figure class="figure">
-<p><img src="home.jpg" class="bm-shot img-fluid figure-img" alt="Dark-themed home page titled Personal Knowledge Collection, with an Ask box, a Save a link button and a list of recently saved sample items."></p>
-<figcaption>The home page: an Ask box over the library, a save button, and recent items.</figcaption>
-</figure>
-</div>
 </section>
 <section id="what-it-does" class="level2">
 <h2 class="anchored" data-anchor-id="what-it-does">What it does</h2>
