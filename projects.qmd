@@ -1,6 +1,5 @@
 ---
 title: "Projects"
-subtitle: "Newest first. Each project shows its main result and a small live preview."
 listing:
   id: projects-timeline
   contents: posts
