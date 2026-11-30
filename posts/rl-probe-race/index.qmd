@@ -5,12 +5,9 @@ date: 2026-11-30
 description: "A model is trained with RL on a coding task it can cheat on, while a probe reading its activations penalises cheating. Slide through training to see which probes held and which the model learned to slip past."
 categories:
   - AI safety
-  - reward hacking
-  - reinforcement learning
+  - alignment
   - interpretability
-  - activation probes
-  - LLMs
-  - interactive
+  - reinforcement learning
 image: thumbnail.png
 timeline:
   when: "Sep – Oct 2026"

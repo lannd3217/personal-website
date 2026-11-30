@@ -6,11 +6,7 @@ description: "A FastAPI app that collects links from X, Substack, Facebook and t
 categories:
   - AI engineering
   - LLM agents
-  - Claude API
   - MCP
-  - FastAPI
-  - web app
-  - interactive
 image: thumbnail.jpg
 timeline:
   when: "Nov 2026"

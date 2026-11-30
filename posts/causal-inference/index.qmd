@@ -14,10 +14,7 @@ timeline:
 categories:
   - data science
   - causal inference
-  - propensity score weighting
   - predictive modeling
-  - random forests
-  - statistical modeling
 ---
 
 
