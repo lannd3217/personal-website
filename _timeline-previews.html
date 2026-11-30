@@ -265,9 +265,39 @@
     draw();
   }
 
-  const RENDER = { "rl-race": rlRace, "bookmark-study": bookmarkStudy, pm25, absenteeism };
+  /* ---------- Chronic absenteeism part 2: 2024-25 forecast by school ----------
+     School-level aggregates only (smallest school has 160 students). */
+  function absenteeismForecast(root) {
+    const ROWS = [["WOMS", 59, 67], ["Castlemont", 58, 65], ["McClymonds", 56, 61], ["Prescott", 52, 50], ["MLK", 50, 48], ["Elmhurst United", 46, 42], ["East Oakland PRIDE", 38, 30]];
+    const head = el("div", { class: "tlp-head" }, root);
+    el("span", { class: "tlp-label" }, head, "Chronically absent: 2023-24 actual vs 2024-25 predicted");
+    const W = 420, L = 118, R = 16, T = 6, RH = 24, H = T + ROWS.length * RH + 20;
+    const x = v => L + (v - 20) / 60 * (W - L - R);
+    const svg = el("svg", { class: "tlp-svg", viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Dot plot of actual 2023-24 and predicted 2024-25 chronic absenteeism by school" }, root);
+    const legend = el("div", { class: "tlp-legend" }, root);
+    [["#f1cddb", "Actual 2023-24"], ["var(--tl-s1)", "Predicted 2024-25"]].forEach(([c, n]) => { const k = el("span", { class: "tlp-key" }, legend); el("span", { class: "tlp-sw", style: `background:${c}` }, k); k.append(n); });
+    const read = el("p", { class: "tlp-read" }, root, "Hover a school to read its numbers.");
+    for (const v of [20, 40, 60, 80]) {
+      el("line", { class: "grid", x1: x(v), x2: x(v), y1: T, y2: H - 18 }, svg);
+      el("text", { x: x(v), y: H - 4, "text-anchor": "middle" }, svg, v + "%");
+    }
+    ROWS.forEach(([name, a, p], i) => {
+      const cy = T + i * RH + RH / 2;
+      const g = el("g", { tabindex: 0 }, svg);
+      el("rect", { x: 0, y: cy - RH / 2, width: W, height: RH, fill: "transparent" }, g);
+      el("text", { x: L - 8, y: cy + 4, "text-anchor": "end" }, g, name);
+      el("line", { x1: x(a), x2: x(p), y1: cy, y2: cy, stroke: p >= a ? "var(--tl-s1)" : "var(--tl-s2)", "stroke-width": 2.5, opacity: .55 }, g);
+      el("circle", { cx: x(a), cy, r: 4.5, fill: "#f1cddb", stroke: "var(--tl-s1)", "stroke-width": 1.5 }, g);
+      el("circle", { cx: x(p), cy, r: 4.5, fill: "var(--tl-s1)" }, g);
+      const show = () => { read.textContent = `${name}: ${a}% in 2023-24, ${p}% predicted for 2024-25.`; };
+      g.addEventListener("pointerenter", show); g.addEventListener("focus", show);
+    });
+  }
+
+  const RENDER = { "rl-race": rlRace, "bookmark-study": bookmarkStudy, pm25, absenteeism, "absenteeism-forecast": absenteeismForecast };
   const NOTES = {
     "rl-race": "A small version of the interactive training chart in the post.",
+    "absenteeism-forecast": "A small version of the school forecast chart in the post. School-level rates only.",
     "bookmark-study": "How the app's Study mode turns saved items into one note, using the post's made-up sample library. Try the full Study page in the post's prototype.",
   };
   const GUESS_NOTES = {

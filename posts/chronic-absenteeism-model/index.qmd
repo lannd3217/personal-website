@@ -1,0 +1,299 @@
+---
+title: "Predicting Chronic Absenteeism a Year Ahead with Random Forests"
+subtitle: "Part 2 of the chronic absenteeism project: from exploration to a working model"
+author: "Lan Dinh"
+date: 2026-11-30
+description: "Two random forest models, one for grades K–5 and one for grades 6–12, use each student's attendance history to flag who is likely to be chronically absent, then forecast the 2024-25 school year."
+categories:
+  - data science
+  - machine learning
+  - random forest
+image: thumbnail.png
+timeline:
+  when: "Early 2025"
+  sort: "2025-03-21"
+  takeaway: "Two random forests, one for grades K–5 and one for 6–12, picked out chronically absent students with 73% and 80% test accuracy (AUC 0.81 and 0.89). Last year's attendance was the strongest signal for younger students, and GPA for older ones."
+  preview: absenteeism-forecast
+---
+
+::: {.callout-note appearance="simple"}
+This is **Part 2**. [Part 1](../chronic-absenteeism/DataExploration.html) explored the data from seven Oakland schools and cleaned it. Here I build the prediction model. Everything on this page is an aggregate (model metrics, feature importance, and school-level rates). No student-level records are shown.
+:::
+
+## Introduction
+
+In Part 1 I found that chronic absenteeism (missing more than 10% of enrolled days) rose sharply across the seven schools, from 26% of students in 2017-18 to 70% in 2022-23, before easing to 51% in 2023-24. Knowing the overall trend is useful, but a school counselor needs something more specific: **which students are likely to be chronically absent next year**, early enough to reach out before it happens.
+
+In this part I train a classifier to answer that question, check how well it does on students it has never seen, and use it to forecast the 2024-25 school year.
+
+---
+
+## 1. Framing the Problem
+
+**Who is in the model.** I start from the 3,124 students enrolled in 2023-24 and look back at every earlier year each of them appears in the data (2017-18 to 2022-23). The label is whether the student was chronically absent in 2023-24 (`ChroAbs`).
+
+**A change from Part 1.** At the end of Part 1 I planned a model on five categorical variables (Academic Status, Year, School, Fluency and Special Ed). Once I started modeling, I switched to a richer setup: each student's **own history**. A student's past attendance turned out to be far more informative than which group they belong to, so the model gets one column per past year for each of these measures:
+
+- Attendance rate
+- Days enrolled
+- Days absent
+- Suspensions
+- Weighted GPA (grades 6 and up only)
+
+Demographic variables (gender, ethnicity, fluency, special education, SED status) and school are added as one-hot encoded columns, and numeric columns are standardized.
+
+```python
+# One row per 2023-24 student, one column per (measure, years ago)
+past = data[data['ANON_ID'].isin(ids_2324) & (data['Year'] != '23-24')]
+pivoted = past.pivot(index='ANON_ID', columns='Year',
+                     values=['AttRate', 'DaysEnr', 'DaysAbs', 'Susp', 'CurrWeightedTotGPA'])
+# e.g. AttRate_22-23 becomes AttRate_1YearsAgo, AttRate_21-22 becomes AttRate_2YearsAgo
+```
+
+**Two models, not one.** Part 1 showed that GPA is missing for every record below grade 6, and that school level (elementary, middle, high) strongly shapes absenteeism. Instead of imputing GPA for young students, I split the data and trained two models:
+
+| | Students | Features | Chronically absent in 2023-24 |
+|---|---:|---:|---:|
+| **Model 1: grades K–5** (incl. TK) | 929 | 31 | 46% |
+| **Model 2: grades 6–12** | 2,195 | 57 | 53% |
+
+Because the two classes are close to balanced in both groups, accuracy is a reasonable headline metric here, but I also report precision, recall and AUC below.
+
+---
+
+## 2. The Model: Random Forest
+
+A random forest is an ensemble of decision trees. Each tree is trained on a bootstrap sample of the students and a random subset of features, and the forest takes a majority vote. I chose it because it handles a mix of numeric and one-hot columns without much tuning, captures interactions (for example, a low attendance rate *and* a falling GPA), and reports which features it relies on.
+
+```python
+rf = RandomForestClassifier(n_estimators=100, max_depth=200,
+                            min_samples_leaf=4, min_samples_split=2, random_state=42)
+```
+
+Each model is trained on 80% of its students and tested on the held-out 20%. For the K–5 model I also dropped 19 sparse columns (mostly suspension history and rare categories) that added noise.
+
+---
+
+## 3. Results
+
+Switch between the two models to compare them. The confusion matrix counts students in the held-out test set. The ROC curve shows the trade-off between catching chronically absent students (true positive rate) and false alarms (false positive rate) as the decision threshold moves.
+
+```{=html}
+<style>
+.ca2 { --ink:#a8406b; --s1:#e0679a; --s2:#8f7ad1; --line:#f4cfdc; --soft:#fdf0f4; --muted:#6c757d;
+  background:#fff; border:1px solid var(--line); border-radius:14px; padding:1rem 1rem .75rem; margin:1.25rem 0 1.75rem; }
+.ca2 * { box-sizing:border-box; }
+.ca2-seg { display:inline-flex; border:1px solid var(--line); border-radius:999px; overflow:hidden; margin-bottom:.85rem; flex-wrap:wrap; }
+.ca2-seg button { border:0; background:#fff; color:var(--ink); padding:.35rem .9rem; font-size:.9rem; cursor:pointer; }
+.ca2-seg button[aria-pressed="true"] { background:var(--s1); color:#fff; font-weight:600; }
+.ca2-seg button:focus-visible { outline:2px solid var(--s2); outline-offset:-2px; }
+.ca2-tiles { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:.5rem; margin-bottom:1rem; }
+.ca2-tile { background:var(--soft); border-radius:10px; padding:.55rem .7rem; }
+.ca2-tile b { display:block; font-size:1.35rem; color:var(--ink); font-variant-numeric:tabular-nums; line-height:1.2; }
+.ca2-tile span { font-size:.78rem; color:var(--muted); }
+.ca2-grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.25fr); gap:1.25rem; align-items:start; }
+.ca2-h { font-size:.85rem; font-weight:600; color:#5c2a40; margin:0 0 .4rem; }
+.ca2-cm { display:grid; grid-template-columns:auto 1fr 1fr; gap:4px; font-size:.8rem; }
+.ca2-cm .lab { color:var(--muted); display:flex; align-items:center; justify-content:center; text-align:center; padding:.2rem; }
+.ca2-cm .cell { border-radius:8px; padding:.6rem .3rem; text-align:center; font-variant-numeric:tabular-nums; }
+.ca2-cm .cell b { display:block; font-size:1.2rem; }
+.ca2-cm .cell small { font-size:.72rem; opacity:.85; }
+.ca2 svg { width:100%; height:auto; display:block; overflow:visible; }
+.ca2 svg text { font-size:11px; fill:var(--muted); }
+.ca2 .grid { stroke:#f3e3ea; }
+.ca2-note { font-size:.8rem; color:var(--muted); margin:.75rem 0 0; }
+.ca2-bars { display:grid; grid-template-columns:minmax(9rem,auto) 1fr; gap:.3rem .6rem; align-items:center; font-size:.85rem; }
+.ca2-bars .bar { height:14px; border-radius:7px; background:var(--s1); }
+.ca2-bars .bar.flag { background:repeating-linear-gradient(45deg,#c9bfe8 0 4px,#ede8f8 4px 8px); }
+.ca2-bars .v { font-size:.75rem; color:var(--muted); margin-left:.35rem; white-space:nowrap; }
+.ca2-bars .row { display:flex; align-items:center; min-width:0; }
+.ca2-legend { display:flex; gap:1rem; flex-wrap:wrap; font-size:.8rem; color:var(--muted); margin-top:.5rem; }
+.ca2-legend i { display:inline-block; width:12px; height:12px; border-radius:50%; margin-right:.35rem; vertical-align:-1px; }
+.ca2-read { font-size:.85rem; min-height:1.3em; margin:.5rem 0 0; color:#2b2327; }
+@media (max-width:640px) {
+  .ca2-tiles { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .ca2-grid { grid-template-columns:1fr; }
+  .ca2-bars { grid-template-columns:minmax(7.5rem,auto) 1fr; font-size:.8rem; }
+}
+</style>
+<script id="ca2-data" type="application/json">{"k5":{"roc":[[0.0,0.0],[0.0,0.011],[0.0,0.091],[0.01,0.091],[0.01,0.114],[0.02,0.114],[0.02,0.182],[0.041,0.182],[0.041,0.341],[0.051,0.341],[0.051,0.375],[0.061,0.375],[0.061,0.398],[0.071,0.398],[0.071,0.443],[0.082,0.443],[0.082,0.455],[0.092,0.455],[0.092,0.477],[0.102,0.477],[0.102,0.489],[0.122,0.489],[0.122,0.511],[0.143,0.511],[0.143,0.523],[0.153,0.523],[0.153,0.557],[0.173,0.557],[0.173,0.58],[0.184,0.58],[0.184,0.602],[0.194,0.602],[0.194,0.614],[0.204,0.614],[0.204,0.625],[0.214,0.625],[0.214,0.636],[0.225,0.636],[0.245,0.636],[0.245,0.727],[0.255,0.727],[0.255,0.739],[0.276,0.739],[0.276,0.75],[0.286,0.75],[0.286,0.761],[0.316,0.761],[0.316,0.773],[0.337,0.773],[0.337,0.784],[0.347,0.784],[0.347,0.83],[0.357,0.83],[0.357,0.841],[0.367,0.841],[0.367,0.852],[0.378,0.852],[0.398,0.852],[0.408,0.852],[0.408,0.886],[0.459,0.886],[0.459,0.898],[0.469,0.898],[0.469,0.909],[0.48,0.909],[0.48,0.92],[0.541,0.92],[0.541,0.932],[0.663,0.932],[0.663,0.943],[0.725,0.943],[0.725,0.966],[0.796,0.966],[0.796,0.977],[0.827,0.977],[0.827,0.989],[0.878,0.989],[0.878,1.0],[1.0,1.0]],"imp":[["Attendance rate, last year",21.8],["Days absent, last year",16.4],["Student ID number *",9.1],["Attendance rate, 2 years ago",7.0],["Days absent, 2 years ago",4.7],["Attendance rate, 3 years ago",4.7],["Age",3.9],["Grade",3.6],["Days enrolled, 2 years ago",3.0],["Days enrolled, last year",2.8]]},"g612":{"roc":[[0.0,0.0],[0.0,0.004],[0.0,0.183],[0.0,0.191],[0.0,0.226],[0.005,0.226],[0.005,0.248],[0.01,0.248],[0.01,0.274],[0.014,0.274],[0.014,0.326],[0.024,0.326],[0.024,0.33],[0.024,0.339],[0.024,0.344],[0.029,0.344],[0.029,0.352],[0.034,0.352],[0.034,0.356],[0.038,0.356],[0.038,0.483],[0.043,0.483],[0.043,0.522],[0.048,0.522],[0.048,0.543],[0.053,0.543],[0.053,0.548],[0.057,0.548],[0.057,0.578],[0.062,0.578],[0.062,0.583],[0.072,0.583],[0.072,0.622],[0.077,0.622],[0.077,0.63],[0.081,0.63],[0.081,0.652],[0.081,0.661],[0.081,0.665],[0.086,0.665],[0.086,0.674],[0.096,0.674],[0.096,0.683],[0.101,0.683],[0.101,0.713],[0.105,0.713],[0.105,0.722],[0.11,0.722],[0.11,0.726],[0.12,0.726],[0.12,0.73],[0.124,0.73],[0.124,0.735],[0.134,0.735],[0.134,0.744],[0.143,0.744],[0.143,0.765],[0.148,0.765],[0.148,0.77],[0.158,0.77],[0.158,0.774],[0.163,0.774],[0.163,0.783],[0.168,0.783],[0.168,0.787],[0.177,0.787],[0.177,0.796],[0.196,0.796],[0.196,0.8],[0.206,0.8],[0.206,0.813],[0.215,0.813],[0.215,0.826],[0.22,0.826],[0.22,0.83],[0.249,0.83],[0.249,0.839],[0.254,0.839],[0.254,0.844],[0.263,0.844],[0.263,0.852],[0.306,0.852],[0.306,0.87],[0.311,0.87],[0.311,0.878],[0.325,0.878],[0.325,0.883],[0.33,0.883],[0.33,0.904],[0.354,0.904],[0.354,0.909],[0.373,0.909],[0.373,0.913],[0.392,0.913],[0.392,0.917],[0.397,0.917],[0.397,0.922],[0.402,0.922],[0.402,0.926],[0.421,0.926],[0.421,0.939],[0.455,0.939],[0.455,0.948],[0.464,0.948],[0.464,0.952],[0.483,0.952],[0.483,0.957],[0.507,0.957],[0.507,0.961],[0.531,0.961],[0.531,0.965],[0.541,0.965],[0.541,0.97],[0.55,0.97],[0.55,0.974],[0.555,0.974],[0.555,0.978],[0.56,0.978],[0.56,0.983],[0.569,0.983],[0.579,0.983],[0.603,0.983],[0.603,0.987],[0.608,0.987],[0.608,0.991],[0.694,0.991],[0.694,0.996],[0.78,0.996],[0.78,1.0],[1.0,1.0]],"imp":[["GPA, same year *",25.5],["Attendance rate, last year",12.9],["Days absent, last year",9.9],["GPA, last year",7.3],["Student ID number *",6.1],["Attendance rate, 2 years ago",4.4],["Days absent, 2 years ago",3.9],["Grade",2.8],["Age",2.8],["GPA, 2 years ago",2.3]]},"schools":[["Castlemont",874,58,65],["East Oakland PRIDE",376,38,30],["Elmhurst United",833,46,42],["MLK",393,50,48],["McClymonds",289,56,61],["Prescott",160,52,50],["WOMS",199,59,67]]}</script>
+
+<div class="ca2" id="ca2-models">
+  <div class="ca2-seg" role="group" aria-label="Choose a model">
+    <button type="button" data-m="k5" aria-pressed="true">Model 1: grades K–5</button>
+    <button type="button" data-m="g612" aria-pressed="false">Model 2: grades 6–12</button>
+  </div>
+  <div class="ca2-tiles" id="ca2-tiles"></div>
+  <div class="ca2-grid">
+    <div>
+      <p class="ca2-h">Confusion matrix (test set)</p>
+      <div class="ca2-cm" id="ca2-cm"></div>
+    </div>
+    <div>
+      <p class="ca2-h">ROC curve</p>
+      <svg id="ca2-roc" viewBox="0 0 320 250" role="img" aria-label="ROC curve for the selected model"></svg>
+    </div>
+  </div>
+  <p class="ca2-note">Accuracy, precision, recall, AUC and the confusion matrix are from my original notebook run. The ROC curve is redrawn from a re-run of the same notebook, which gives the same AUC to two decimals.</p>
+</div>
+
+<script>
+(function () {
+  const D = JSON.parse(document.getElementById("ca2-data").textContent);
+  const M = {
+    k5:   { acc: 72.6, train: 82.5, prec: 0.71, rec: 0.70, auc: 0.81, cm: [[73, 25], [26, 62]] },
+    g612: { acc: 79.7, train: 87, prec: 0.79, rec: 0.83, auc: 0.89, cm: [[159, 50], [39, 191]] }
+  };
+  const NS = "http://www.w3.org/2000/svg";
+  const mk = (tag, attrs, parent, text) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text !== undefined) e.textContent = text; parent.appendChild(e); return e; };
+  const root = document.getElementById("ca2-models");
+  const tiles = document.getElementById("ca2-tiles"), cm = document.getElementById("ca2-cm"), svg = document.getElementById("ca2-roc");
+  function draw(key) {
+    const m = M[key];
+    tiles.innerHTML = [
+      [m.acc.toFixed(1) + "%", "test accuracy"],
+      [m.auc.toFixed(2), "AUC"],
+      [Math.round(m.rec * 100) + "%", "of chronically absent students caught (recall)"],
+      [Math.round(m.prec * 100) + "%", "of flagged students truly chronically absent (precision)"]
+    ].map(([v, l]) => `<div class="ca2-tile"><b>${v}</b><span>${l}</span></div>`).join("");
+    const [[tn, fp], [fn, tp]] = m.cm, max = Math.max(tn, fp, fn, tp);
+    const cell = (n, lab, good) => {
+      const a = 0.15 + 0.85 * n / max;
+      const bg = good ? `rgba(224,103,154,${a})` : `rgba(143,122,209,${a * 0.6})`;
+      const fg = a > 0.55 ? "#fff" : "#2b2327";
+      return `<div class="cell" style="background:${bg};color:${fg}"><b>${n}</b><small>${lab}</small></div>`;
+    };
+    cm.innerHTML = `<div class="lab"></div><div class="lab">Predicted: not chronic</div><div class="lab">Predicted: chronic</div>` +
+      `<div class="lab">Actually not chronic</div>${cell(tn, "correct", true)}${cell(fp, "false alarm", false)}` +
+      `<div class="lab">Actually chronic</div>${cell(fn, "missed", false)}${cell(tp, "caught", true)}`;
+    svg.textContent = "";
+    const L = 34, R = 8, T = 8, B = 30, W = 320, H = 250;
+    const x = v => L + v * (W - L - R), y = v => T + (1 - v) * (H - T - B);
+    for (const v of [0, .25, .5, .75, 1]) {
+      mk("line", { class: "grid", x1: L, x2: W - R, y1: y(v), y2: y(v) }, svg);
+      mk("text", { x: L - 5, y: y(v) + 4, "text-anchor": "end" }, svg, v);
+      mk("text", { x: x(v), y: H - B + 15, "text-anchor": "middle" }, svg, v);
+    }
+    mk("text", { x: L + (W - L - R) / 2, y: H - 2, "text-anchor": "middle" }, svg, "False positive rate");
+    mk("line", { x1: x(0), y1: y(0), x2: x(1), y2: y(1), stroke: "#c9c3cc", "stroke-dasharray": "4 4" }, svg);
+    mk("text", { x: x(.62), y: y(.5), "text-anchor": "start" }, svg, "random guess");
+    const pts = D[key].roc.map(([a, b]) => `${x(a).toFixed(1)},${y(b).toFixed(1)}`).join(" ");
+    mk("polygon", { points: `${x(0)},${y(0)} ${pts} ${x(1)},${y(0)}`, fill: "rgba(224,103,154,.12)" }, svg);
+    mk("polyline", { points: pts, fill: "none", stroke: "#e0679a", "stroke-width": 2.2, "stroke-linejoin": "round" }, svg);
+    mk("text", { x: x(.97), y: y(.08), "text-anchor": "end", style: "font-size:13px;font-weight:600;fill:#a8406b" }, svg, "AUC " + m.auc.toFixed(2));
+  }
+  const btns = root.querySelectorAll(".ca2-seg button");
+  btns.forEach(b => b.addEventListener("click", () => { btns.forEach(o => o.setAttribute("aria-pressed", String(o === b))); draw(b.dataset.m); }));
+  draw("k5");
+})();
+</script>
+```
+
+**Observation:** Model 2 (grades 6–12) is the stronger of the two, with 79.7% test accuracy and an AUC of 0.89. It catches 83% of the students who were chronically absent. Model 1 (K–5) is weaker, at 72.6% accuracy and an AUC of 0.81. Both are well above the baseline of always guessing the majority class, which would score about 53% and 52% on the two test sets.
+
+Both models score higher on their training data (about 83% and 87%) than on the test set, so there is some overfitting. Raising `min_samples_leaf` or capping `max_depth` well below 200 would be the first things I tune.
+
+---
+
+## 4. What the Models Rely On
+
+Random forests report how much each feature reduced impurity across all the trees. Here are the ten most important features for each model.
+
+```{=html}
+<div class="ca2" id="ca2-imp">
+  <div class="ca2-seg" role="group" aria-label="Choose a model">
+    <button type="button" data-m="k5" aria-pressed="true">Model 1: grades K–5</button>
+    <button type="button" data-m="g612" aria-pressed="false">Model 2: grades 6–12</button>
+  </div>
+  <p class="ca2-h">Share of total feature importance (%)</p>
+  <div class="ca2-bars" id="ca2-bars"></div>
+  <p class="ca2-note">Striped bars marked * are features that should not be in a forecasting model. See Section 6.</p>
+</div>
+<script>
+(function () {
+  const D = JSON.parse(document.getElementById("ca2-data").textContent);
+  const root = document.getElementById("ca2-imp"), bars = document.getElementById("ca2-bars");
+  function draw(key) {
+    const rows = D[key].imp, max = rows[0][1];
+    bars.innerHTML = rows.map(([n, v]) => `<div>${n}</div><div class="row"><div class="bar${n.endsWith("*") ? " flag" : ""}" style="width:${(v / max * 100).toFixed(1)}%"></div><span class="v">${v}%</span></div>`).join("");
+  }
+  const btns = root.querySelectorAll(".ca2-seg button");
+  btns.forEach(b => b.addEventListener("click", () => { btns.forEach(o => o.setAttribute("aria-pressed", String(o === b))); draw(b.dataset.m); }));
+  draw("k5");
+})();
+</script>
+```
+
+**Key Findings:**
+
+- **Last year's attendance is the strongest signal.** For K–5 students, last year's attendance rate and days absent together account for almost 40% of the model's importance. Students who were chronically absent last year are very likely to be chronically absent again.
+- **For older students, GPA matters as much as attendance.** In grades 6–12, GPA is the single most important feature, followed by last year's attendance. This matches the Part 1 finding that GPA and attendance rate are positively correlated (r = 0.42).
+- **Recent history beats distant history.** Importance drops quickly for features from two or more years ago.
+- **Demographics add little.** Gender, ethnicity, fluency, special education and SED status each contribute 2.5% of importance or less. Once the model knows a student's own history, group membership adds almost nothing.
+
+---
+
+## 5. Forecasting 2024-25
+
+To forecast next year, I shift every student's history back by one year (so 2023-24 becomes "last year") and run both models. The chart compares each school's actual 2023-24 rate with the share of its students the models flag for 2024-25.
+
+```{=html}
+<div class="ca2" id="ca2-fc">
+  <p class="ca2-h">Students chronically absent, by school</p>
+  <svg id="ca2-fc-svg" viewBox="0 0 560 300" role="img" aria-label="Dot plot comparing each school's actual 2023-24 chronic absenteeism rate with the predicted 2024-25 rate"></svg>
+  <div class="ca2-legend"><span><i style="background:#f1cddb;border:2px solid #e0679a"></i>Actual 2023-24</span><span><i style="background:#e0679a"></i>Predicted 2024-25</span></div>
+  <p class="ca2-read" id="ca2-fc-read">Hover or tap a school to read its numbers.</p>
+</div>
+<script>
+(function () {
+  const D = JSON.parse(document.getElementById("ca2-data").textContent);
+  const NS = "http://www.w3.org/2000/svg";
+  const mk = (tag, attrs, parent, text) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text !== undefined) e.textContent = text; parent.appendChild(e); return e; };
+  const svg = document.getElementById("ca2-fc-svg"), read = document.getElementById("ca2-fc-read");
+  const rows = [...D.schools].sort((a, b) => b[3] - a[3]);
+  const narrow = () => svg.parentElement.clientWidth < 520;
+  function draw() {
+    svg.textContent = "";
+    const W = 560, L = narrow() ? 128 : 150, R = 40, T = 12, rowH = 36, H = T + rows.length * rowH + 26;
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    const x = v => L + (v - 20) / 60 * (W - L - R);
+    for (const v of [20, 40, 60, 80]) {
+      mk("line", { class: "grid", x1: x(v), x2: x(v), y1: T, y2: H - 22 }, svg);
+      mk("text", { x: x(v), y: H - 6, "text-anchor": "middle" }, svg, v + "%");
+    }
+    rows.forEach(([name, n, a, p], i) => {
+      const cy = T + i * rowH + rowH / 2;
+      const g = mk("g", { tabindex: 0, style: "cursor:pointer;outline:none" }, svg);
+      mk("rect", { x: 0, y: cy - rowH / 2, width: W, height: rowH, fill: "transparent" }, g);
+      mk("text", { x: L - 12, y: cy + 4, "text-anchor": "end", style: "font-size:12.5px;fill:#2b2327" }, g, name);
+      mk("line", { x1: x(a), x2: x(p), y1: cy, y2: cy, stroke: p >= a ? "#e0679a" : "#8f7ad1", "stroke-width": 3, "stroke-linecap": "round", opacity: .55 }, g);
+      mk("circle", { cx: x(a), cy, r: 6, fill: "#f1cddb", stroke: "#e0679a", "stroke-width": 2 }, g);
+      mk("circle", { cx: x(p), cy, r: 6, fill: "#e0679a" }, g);
+      const show = () => { read.innerHTML = `<b style="color:#a8406b">${name}</b> (${n} students): ${a}% chronically absent in 2023-24, ${p}% predicted for 2024-25 (${p >= a ? "+" : ""}${p - a} points).`; };
+      g.addEventListener("pointerenter", show); g.addEventListener("focus", show); g.addEventListener("click", show);
+    });
+  }
+  draw();
+  let w = svg.parentElement.clientWidth;
+  window.addEventListener("resize", () => { const nw = svg.parentElement.clientWidth; if ((nw < 520) !== (w < 520)) draw(); w = nw; });
+})();
+</script>
+```
+
+**Observation:** Across all seven schools the models flag 51% of students for 2024-25, about the same as the 51% who were chronically absent in 2023-24. The schools are expected to move in different directions. Castlemont, McClymonds and WOMS are predicted to rise, with WOMS up 8 points to 67%. East Oakland PRIDE and Elmhurst United are predicted to improve. These are the schools I would prioritize for early-year attendance outreach.
+
+These forecasts are a starting point for a conversation with each school, not a verdict on individual students.
+
+---
+
+## 6. Limitations and Next Steps
+
+Looking back at the notebook with fresh eyes, there are a few things I would fix before anyone relied on this model.
+
+- **The student ID was left in as a feature.** `ANON_ID` is an arbitrary number and should carry no signal, but the forest still split on it, and it ranks in the top five for both models. Re-running without it gives almost identical results (K–5: 71% accuracy, AUC 0.81; grades 6–12: 81% accuracy, AUC 0.89), so the conclusions hold, but it should be removed.
+- **Model 2 uses same-year GPA and suspensions.** GPA and suspension counts for 2023-24 are recorded during the same year whose absenteeism is being predicted. That is useful for explaining absenteeism, but in a true forecast those values are not available yet. Without them (and without the ID), Model 2 reaches 75% accuracy and an AUC of 0.84. That is the more honest number for predicting a year ahead.
+- **Ethnicity and gender are in the model.** In Part 1 I planned to leave ethnicity out to avoid racial bias. These models include it. Its importance is small, but the next version should drop it and check error rates by group.
+- **The 2024-25 forecast is approximate.** Students' grade and age are not advanced by a year, the scaler is refit on the forecast data, and graduating seniors are still included. Each of these is a small fix.
+- **Next steps:** compare against a single decision tree and logistic regression for interpretability, tune the forest with cross-validation, and choose a decision threshold with the schools based on how many students they can realistically support.
+
+**Thank you for reading!** This completes the chronic absenteeism project, from exploring seven years of attendance data to a working model that flags students who may need support.
