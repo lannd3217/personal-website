@@ -2,11 +2,11 @@
   {
     "listing": "/projects.html",
     "items": [
-      "/posts/chronic-absenteeism/DataExploration.html",
       "/posts/rl-probe-race/index.html",
       "/posts/causal-inference/index.html",
-      "/posts/bookmark-agent/index.html",
-      "/posts/chronic-absenteeism-model/index.html"
+      "/posts/chronic-absenteeism/DataExploration.html",
+      "/posts/chronic-absenteeism-model/index.html",
+      "/posts/bookmark-agent/index.html"
     ]
   }
 ]
