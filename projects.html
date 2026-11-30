@@ -40,7 +40,7 @@ ul.task-list li input[type="checkbox"] {
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-2f5df379a58b258e96c21c0638c20c03.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-6bd9cfa162949bde0a231f530c97869d.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-98bc5e15ca00986a511e66da801f1277.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -78,9 +78,9 @@ ul.task-list li input[type="checkbox"] {
     }
 
     const options = {
-      valueNames: ['listing-title','listing-author','listing-image','listing-description','listing-categories',{ data: ['index'] },{ data: ['categories'] },{ data: ['listing-date-sort'] },{ data: ['listing-file-modified-sort'] }],
+      valueNames: ['listing-date','listing-title','listing-author','listing-subtitle','listing-image','listing-description','listing-categories',{ data: ['index'] },{ data: ['categories'] },{ data: ['listing-date-sort'] },{ data: ['listing-file-modified-sort'] }],
       
-      searchColumns: ["listing-title","listing-author","listing-image","listing-description","listing-categories"],
+      searchColumns: ["listing-date","listing-title","listing-author","listing-subtitle","listing-image","listing-description","listing-categories"],
     };
 
     window['quarto-listings'] = window['quarto-listings'] || {};
@@ -201,7 +201,7 @@ window.Quarto = {
 <!-- margin-sidebar -->
     <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
         
-    <h5 class="quarto-listing-category-title">Categories</h5><div class="quarto-listing-category category-default"><div class="category" data-category="">All <span class="quarto-category-count">(2)</span></div><div class="category" data-category="Y2F1c2FsJTIwaW5mZXJlbmNl">causal inference <span class="quarto-category-count">(1)</span></div><div class="category" data-category="ZGF0YSUyMGFuYWx5c2lz">data analysis <span class="quarto-category-count">(1)</span></div><div class="category" data-category="bWFjaGluZSUyMGxlYXJuaW5n">machine learning <span class="quarto-category-count">(1)</span></div></div></div>
+    <h5 class="quarto-listing-category-title">Categories</h5><div class="quarto-listing-category category-default"><div class="category" data-category="">All <span class="quarto-category-count">(3)</span></div><div class="category" data-category="Y2F1c2FsJTIwaW5mZXJlbmNl">causal inference <span class="quarto-category-count">(1)</span></div><div class="category" data-category="ZGF0YSUyMGFuYWx5c2lz">data analysis <span class="quarto-category-count">(1)</span></div><div class="category" data-category="aW50ZXJhY3RpdmU=">interactive <span class="quarto-category-count">(1)</span></div><div class="category" data-category="aW50ZXJwcmV0YWJpbGl0eQ==">interpretability <span class="quarto-category-count">(1)</span></div><div class="category" data-category="bWFjaGluZSUyMGxlYXJuaW5n">machine learning <span class="quarto-category-count">(1)</span></div><div class="category" data-category="cmVpbmZvcmNlbWVudCUyMGxlYXJuaW5n">reinforcement learning <span class="quarto-category-count">(1)</span></div></div></div>
 <!-- main -->
 <main class="content quarto-banner-title-block column-page-left" id="quarto-document-content">
 
@@ -215,7 +215,7 @@ window.Quarto = {
 
 <div class="quarto-listing quarto-listing-container-default" id="listing-listing">
 <div class="list quarto-listing-default">
-<div class="quarto-post image-right" data-index="0" data-categories="ZGF0YSUyMGFuYWx5c2lzJTJDbWFjaGluZSUyMGxlYXJuaW5n" data-listing-file-modified-sort="1744948533209" data-listing-reading-time-sort="15" data-listing-word-count-sort="3000">
+<div class="quarto-post image-right" data-index="0" data-categories="ZGF0YSUyMGFuYWx5c2lzJTJDbWFjaGluZSUyMGxlYXJuaW5n" data-listing-file-modified-sort="1796015050741" data-listing-reading-time-sort="15" data-listing-word-count-sort="3000">
 <div class="thumbnail">
 <p><a href="./posts/chronic-absenteeism/DataExploration.html" class="no-external"></a></p><a href="./posts/chronic-absenteeism/DataExploration.html" class="no-external">
 <p><img loading="lazy" src="./posts/chronic-absenteeism/chronic-absenteeism.jpg" class="thumbnail-image"></p>
@@ -248,7 +248,7 @@ Lan Dinh
 </a>
 </div>
 </div>
-<div class="quarto-post image-right" data-index="1" data-categories="Y2F1c2FsJTIwaW5mZXJlbmNl" data-listing-file-modified-sort="1744950827017" data-listing-reading-time-sort="1" data-listing-word-count-sort="10">
+<div class="quarto-post image-right" data-index="1" data-categories="Y2F1c2FsJTIwaW5mZXJlbmNl" data-listing-file-modified-sort="1796015050717" data-listing-reading-time-sort="1" data-listing-word-count-sort="10">
 <div class="thumbnail">
 <p><a href="./posts/causal-inference/index.html" class="no-external"></a></p><a href="./posts/causal-inference/index.html" class="no-external">
 <p><img loading="lazy" src="./posts/causal-inference/AirPollutionLA.webp" class="thumbnail-image"></p>
@@ -273,6 +273,42 @@ causal inference
 </div>
 <div class="metadata">
 <p><a href="./posts/causal-inference/index.html" class="no-external"></a></p><a href="./posts/causal-inference/index.html" class="no-external">
+</a>
+</div>
+</div>
+<div class="quarto-post image-right" data-index="2" data-categories="cmVpbmZvcmNlbWVudCUyMGxlYXJuaW5nJTJDaW50ZXJwcmV0YWJpbGl0eSUyQ2ludGVyYWN0aXZl" data-listing-date-sort="1795996800000" data-listing-file-modified-sort="1796017234333" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="12" data-listing-word-count-sort="2244">
+<div class="thumbnail">
+<p><a href="./posts/rl-probe-race/index.html" class="no-external"></a></p><a href="./posts/rl-probe-race/index.html" class="no-external">
+<p><img loading="lazy" src="./posts/rl-probe-race/thumbnail.png" class="thumbnail-image"></p>
+</a><p><a href="./posts/rl-probe-race/index.html" class="no-external"></a></p>
+</div>
+<div class="body">
+<h3 class="no-anchor listing-title">
+<a href="./posts/rl-probe-race/index.html" class="no-external">Can a Model Learn to Hide Its Cheating From a Lie Detector?</a>
+</h3>
+<div class="listing-subtitle">
+<a href="./posts/rl-probe-race/index.html" class="no-external">An interactive look at reward hacking versus activation probes during RL training</a>
+</div>
+<div class="listing-categories">
+<div class="listing-category" onclick="window.quartoListingCategory('cmVpbmZvcmNlbWVudCUyMGxlYXJuaW5n'); return false;">
+reinforcement learning
+</div>
+<div class="listing-category" onclick="window.quartoListingCategory('aW50ZXJwcmV0YWJpbGl0eQ=='); return false;">
+interpretability
+</div>
+<div class="listing-category" onclick="window.quartoListingCategory('aW50ZXJhY3RpdmU='); return false;">
+interactive
+</div>
+</div>
+<div class="listing-description">
+<a href="./posts/rl-probe-race/index.html" class="no-external">A model is trained with RL on a coding task it can cheat on, while a probe reading its activations penalises cheating. Slide through training to see which probes held and which the model learned to slip past.</a>
+</div>
+</div>
+<div class="metadata">
+<a href="./posts/rl-probe-race/index.html" class="no-external">
+<div class="listing-date">
+Nov 30, 2026
+</div>
 </a>
 </div>
 </div>
