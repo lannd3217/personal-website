@@ -53,3 +53,51 @@
 .race-table table { font-size: .85rem; }
 .race-table caption { caption-side: top; }
 .race-table-scroll { overflow-x: auto; }
+
+/* Bookmark agent post: screenshots and demos */
+.bm-shot img { border: 1px solid #e6e6e6; border-radius: 8px; }
+.bm-demo {
+  --bm-surface: #ffffff; --bm-text: #191919; --bm-text-2: #666666; --bm-grid: #e6e6e6;
+  --bm-c1: #257de0; --bm-c2: #f47230; --bm-c3: #00b894; --bm-c4: #8e6bd6;
+  margin: 1.5rem 0; padding: 1rem; border: 1px solid var(--bm-grid); border-radius: 8px;
+  background: var(--bm-surface); color: var(--bm-text);
+}
+.bm-label { display: block; font-size: .9rem; color: var(--bm-text-2); margin-bottom: .35rem; }
+.bm-input { width: 100%; font-family: var(--bs-font-monospace, monospace); font-size: .85rem; padding: .45rem .6rem; border: 1px solid var(--bm-grid); border-radius: 6px; color: var(--bm-text); background: var(--bm-surface); }
+.bm-examples { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; margin: .6rem 0 .25rem; font-size: .85rem; color: var(--bm-text-2); }
+.bm-examples button, .bm-actions button { border: 1px solid var(--bm-grid); background: transparent; color: var(--bm-text); border-radius: 6px; padding: .2rem .6rem; font-size: .85rem; cursor: pointer; }
+.bm-examples button:hover, .bm-actions button:hover { border-color: var(--bm-text-2); }
+.bm-out { margin: .75rem 0 0; display: grid; gap: .5rem; }
+.bm-out > div { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: .5rem; align-items: baseline; }
+.bm-out dt { font-weight: 400; font-size: .85rem; color: var(--bm-text-2); }
+.bm-out dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.bm-out dd code { white-space: normal; word-break: break-all; }
+.bm-pill { display: inline-block; border: 1px solid var(--bm-grid); border-radius: 999px; padding: 0 .55rem; font-size: .85rem; }
+.bm-muted { color: var(--bm-text-2); font-size: .85rem; }
+.bm-weights { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: .5rem 1rem; }
+.bm-weight label { display: flex; align-items: center; gap: .4rem; font-size: .9rem; margin: 0; }
+.bm-weight label strong { margin-left: auto; font-weight: 600; font-variant-numeric: tabular-nums; }
+.bm-weight input { width: 100%; }
+.bm-actions { margin: .5rem 0 .75rem; }
+.bm-sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; }
+.bm-c-recency { background: var(--bm-c1); } .bm-c-upvotes { background: var(--bm-c2); }
+.bm-c-title_keyword { background: var(--bm-c3); } .bm-c-abstract_keyword { background: var(--bm-c4); }
+.bm-rank { list-style: none; padding: 0; margin: 0; }
+.bm-rank li { padding: .55rem 0; border-top: 1px solid var(--bm-grid); }
+.bm-rank li.bm-cut { opacity: .55; }
+.bm-rank-head { display: flex; gap: .6rem; align-items: baseline; }
+.bm-pos { width: 1.2rem; color: var(--bm-text-2); font-variant-numeric: tabular-nums; }
+.bm-title { flex: 1; font-size: .95rem; }
+.bm-score { font-weight: 600; font-variant-numeric: tabular-nums; }
+.bm-bars { display: flex; height: 8px; margin: .3rem 0 .25rem 1.8rem; border-radius: 2px; overflow: hidden; background: var(--bm-grid); }
+.bm-bar { display: block; height: 100%; }
+.bm-meta { margin-left: 1.8rem; font-size: .8rem; color: var(--bm-text-2); }
+.bm-note { font-size: .8rem; color: var(--bm-text-2); margin: .75rem 0 0; }
+.bm-proto { margin: 1.25rem 0 .5rem; border: 1px solid #1f2a30; border-radius: 10px; overflow: hidden; background: #0b0d10; }
+.bm-proto-bar { display: flex; justify-content: space-between; align-items: center; gap: .75rem; padding: .45rem .8rem; font-size: .8rem; color: #9aa6ad; background: #12171b; border-bottom: 1px solid #1f2a30; }
+.bm-proto-bar a { color: #79e2ff; text-decoration: none; white-space: nowrap; }
+.bm-proto-bar a:hover { text-decoration: underline; }
+.bm-proto iframe { display: block; width: 100%; height: 680px; border: 0; background: #0b0d10; }
+.bm-proto-hint { font-size: .85rem; color: #666666; }
+@media (max-width: 480px) { .bm-out > div { grid-template-columns: minmax(0, 1fr); gap: 0; } }
+@media (max-width: 600px) { .bm-proto iframe { height: 560px; } }
