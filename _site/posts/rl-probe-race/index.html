@@ -7,6 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 <meta name="dcterms.date" content="2026-11-30">
+<meta name="description" content="A model is trained with RL on a coding task it can cheat on, while a probe reading its activations penalises cheating. Slide through training to see which probes held and which the model learned to slip past.">
 
 <title>Can a Model Learn to Hide Its Cheating From a Lie Detector? – Lan Dinh</title>
 <style>
@@ -126,7 +127,12 @@ ul.task-list li input[type="checkbox"] {
     <div class="quarto-title column-body">
       <h1 class="title">Can a Model Learn to Hide Its Cheating From a Lie Detector?</h1>
             <p class="subtitle lead">An interactive look at reward hacking versus activation probes during RL training</p>
-                                <div class="quarto-categories">
+                  <div>
+        <div class="description">
+          A model is trained with RL on a coding task it can cheat on, while a probe reading its activations penalises cheating. Slide through training to see which probes held and which the model learned to slip past.
+        </div>
+      </div>
+                          <div class="quarto-categories">
                 <div class="quarto-category">reinforcement learning</div>
                 <div class="quarto-category">interpretability</div>
                 <div class="quarto-category">interactive</div>
@@ -170,6 +176,16 @@ ul.task-list li input[type="checkbox"] {
 
 
 
+<div class="callout callout-style-simple callout-note">
+<div class="callout-body d-flex">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-body-container">
+<p>This is joint research with <strong>Siddharth Gadepalli</strong>, who built the RL coding environment, and <strong>Will</strong>, who built the probe-transfer pipeline. I ran the off-policy probe experiments shown here. Results are preliminary and not yet published.</p>
+</div>
+</div>
+</div>
 <section id="the-setup-in-plain-language" class="level2">
 <h2 class="anchored" data-anchor-id="the-setup-in-plain-language">The setup in plain language</h2>
 <p>When you train a language model with reinforcement learning (RL), it learns whatever earns reward. If the reward has a loophole, the model often finds it. This is called <strong>reward hacking</strong>.</p>
