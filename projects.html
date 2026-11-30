@@ -40,7 +40,7 @@ ul.task-list li input[type="checkbox"] {
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-2f5df379a58b258e96c21c0638c20c03.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-98bc5e15ca00986a511e66da801f1277.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-e8e32b70eaebaea3165ecf9e451a782c.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -71,20 +71,20 @@ ul.task-list li input[type="checkbox"] {
 <script>
 
   window.document.addEventListener("DOMContentLoaded", function (_event) {
-    const listingTargetEl = window.document.querySelector('#listing-listing .list');
+    const listingTargetEl = window.document.querySelector('#listing-projects-timeline .list');
     if (!listingTargetEl) {
       // No listing discovered, do not attach.
       return; 
     }
 
     const options = {
-      valueNames: ['listing-date','listing-title','listing-author','listing-subtitle','listing-image','listing-description','listing-categories',{ data: ['index'] },{ data: ['categories'] },{ data: ['listing-date-sort'] },{ data: ['listing-file-modified-sort'] }],
+      valueNames: ['listing-project','listing-website','listing-format','listing-execute','listing-language','listing-freeze','listing-title-block-banner','listing-title','listing-subtitle','listing-date','listing-description','listing-categories','listing-image','listing-timeline','listing-path','listing-outputHref','listing-date-modified','listing-author','listing-filename','listing-file-modified','listing-reading-time','listing-word-count','listing-warning','listing-resources','listing-authour',{ data: ['index'] },{ data: ['categories'] },{ data: ['listing-date-sort'] },{ data: ['listing-date-modified-sort'] },{ data: ['listing-file-modified-sort'] },{ data: ['listing-reading-time-sort'] },{ data: ['listing-word-count-sort'] }],
       
-      searchColumns: ["listing-date","listing-title","listing-author","listing-subtitle","listing-image","listing-description","listing-categories"],
+      searchColumns: ["listing-project","listing-website","listing-format","listing-execute","listing-language","listing-freeze","listing-title-block-banner","listing-title","listing-subtitle","listing-date","listing-description","listing-categories","listing-image","listing-timeline","listing-path","listing-outputHref","listing-date-modified","listing-author","listing-filename","listing-file-modified","listing-reading-time","listing-word-count","listing-warning","listing-resources","listing-authour"],
     };
 
     window['quarto-listings'] = window['quarto-listings'] || {};
-    window['quarto-listings']['listing-listing'] = new List('listing-listing', options);
+    window['quarto-listings']['listing-projects-timeline'] = new List('listing-projects-timeline', options);
 
     if (window['quarto-listing-loaded']) {
       window['quarto-listing-loaded']();
@@ -129,12 +129,13 @@ window.Quarto = {
 </script>
 
 <link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="projects-timeline.css">
 </head>
 
 <body class="nav-fixed">
 
 <div id="quarto-search-results"></div>
-  <header id="quarto-header" class="headroom fixed-top quarto-banner">
+  <header id="quarto-header" class="headroom fixed-top">
     <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
       <div class="navbar-container container-fluid">
       <div class="navbar-brand-container mx-auto">
@@ -156,10 +157,6 @@ window.Quarto = {
     <a class="nav-link active" href="./projects.html" aria-current="page"> 
 <span class="menu-text">Projects</span></a>
   </li>  
-  <li class="nav-item">
-    <a class="nav-link" href="./resume.html"> 
-<span class="menu-text">Resume</span></a>
-  </li>  
 </ul>
             <ul class="navbar-nav navbar-nav-scroll ms-auto">
   <li class="nav-item compact">
@@ -180,179 +177,464 @@ window.Quarto = {
     </nav>
 </header>
 <!-- content -->
-<header id="title-block-header" class="quarto-title-block default page-columns page-full">
-  <div class="quarto-title-banner page-columns page-full">
-    <div class="quarto-title column-page-left">
-      <h1 class="title">Projects</h1>
-                      </div>
-  </div>
-    
-  
-  <div class="quarto-title-meta column-page-left">
-
-      
-    
-      
-    </div>
-    
-  
-  </header><div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-full page-navbar">
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-full page-navbar">
 <!-- sidebar -->
 <!-- margin-sidebar -->
     <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
         
-    <h5 class="quarto-listing-category-title">Categories</h5><div class="quarto-listing-category category-default"><div class="category" data-category="">All <span class="quarto-category-count">(4)</span></div><div class="category" data-category="QUklMjBhZ2VudHM=">AI agents <span class="quarto-category-count">(1)</span></div><div class="category" data-category="Y2F1c2FsJTIwaW5mZXJlbmNl">causal inference <span class="quarto-category-count">(1)</span></div><div class="category" data-category="ZGF0YSUyMGFuYWx5c2lz">data analysis <span class="quarto-category-count">(1)</span></div><div class="category" data-category="aW50ZXJhY3RpdmU=">interactive <span class="quarto-category-count">(2)</span></div><div class="category" data-category="aW50ZXJwcmV0YWJpbGl0eQ==">interpretability <span class="quarto-category-count">(1)</span></div><div class="category" data-category="bWFjaGluZSUyMGxlYXJuaW5n">machine learning <span class="quarto-category-count">(1)</span></div><div class="category" data-category="cmVpbmZvcmNlbWVudCUyMGxlYXJuaW5n">reinforcement learning <span class="quarto-category-count">(1)</span></div><div class="category" data-category="d2ViJTIwYXBw">web app <span class="quarto-category-count">(1)</span></div></div></div>
+    <h5 class="quarto-listing-category-title">Categories</h5><div class="quarto-listing-category category-default"><div class="category" data-category="">All <span class="quarto-category-count">(4)</span></div><div class="category" data-category="QUklMjBlbmdpbmVlcmluZw==">AI engineering <span class="quarto-category-count">(1)</span></div><div class="category" data-category="QUklMjBzYWZldHk=">AI safety <span class="quarto-category-count">(1)</span></div><div class="category" data-category="TExNJTIwYWdlbnRz">LLM agents <span class="quarto-category-count">(1)</span></div><div class="category" data-category="TUNQ">MCP <span class="quarto-category-count">(1)</span></div><div class="category" data-category="YWxpZ25tZW50">alignment <span class="quarto-category-count">(1)</span></div><div class="category" data-category="Y2F1c2FsJTIwaW5mZXJlbmNl">causal inference <span class="quarto-category-count">(1)</span></div><div class="category" data-category="ZGF0YSUyMHNjaWVuY2U=">data science <span class="quarto-category-count">(2)</span></div><div class="category" data-category="ZGF0YSUyMHZpc3VhbGl6YXRpb24=">data visualization <span class="quarto-category-count">(1)</span></div><div class="category" data-category="ZGVjaXNpb24lMjB0cmVlcw==">decision trees <span class="quarto-category-count">(1)</span></div><div class="category" data-category="aW50ZXJwcmV0YWJpbGl0eQ==">interpretability <span class="quarto-category-count">(1)</span></div><div class="category" data-category="bWFjaGluZSUyMGxlYXJuaW5n">machine learning <span class="quarto-category-count">(1)</span></div><div class="category" data-category="cHJlZGljdGl2ZSUyMG1vZGVsaW5n">predictive modeling <span class="quarto-category-count">(1)</span></div><div class="category" data-category="cmVpbmZvcmNlbWVudCUyMGxlYXJuaW5n">reinforcement learning <span class="quarto-category-count">(1)</span></div></div></div>
 <!-- main -->
-<main class="content quarto-banner-title-block column-page-left" id="quarto-document-content">
+<main class="content column-page-left" id="quarto-document-content">
 
-
-
-
-
-
-
-
-
-<div class="quarto-listing quarto-listing-container-default" id="listing-listing">
-<div class="list quarto-listing-default">
-<div class="quarto-post image-right" data-index="0" data-categories="ZGF0YSUyMGFuYWx5c2lzJTJDbWFjaGluZSUyMGxlYXJuaW5n" data-listing-file-modified-sort="1796024006148" data-listing-reading-time-sort="15" data-listing-word-count-sort="3000">
-<div class="thumbnail">
-<p><a href="./posts/chronic-absenteeism/DataExploration.html" class="no-external"></a></p><a href="./posts/chronic-absenteeism/DataExploration.html" class="no-external">
-<p><img loading="lazy" src="./posts/chronic-absenteeism/chronic-absenteeism.jpg" class="thumbnail-image"></p>
-</a><p><a href="./posts/chronic-absenteeism/DataExploration.html" class="no-external"></a></p>
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Projects</h1>
+<p class="subtitle lead">Newest first. Each project shows its main result and a small live preview.</p>
 </div>
-<div class="body">
-<h3 class="no-anchor listing-title">
-<a href="./posts/chronic-absenteeism/DataExploration.html" class="no-external">A Comprehensive Exploration of Chronic Absenteeism Data Across Seven Schools</a>
+
+
+
+<div class="quarto-title-meta column-page-left">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+
+
+
+
+<div class="quarto-listing quarto-listing-container-custom" id="listing-projects-timeline">
+<div class="list tl-list">
+<article class="tl-item tl-first-of-year" data-index="0" data-categories="QUklMjBlbmdpbmVlcmluZyUyQ0xMTSUyMGFnZW50cyUyQ01DUA==" data-listing-date-sort="1795996800000" data-listing-file-modified-sort="1796031085694" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="11" data-listing-word-count-sort="2007">
+<div class="tl-rail" aria-hidden="true">
+<span class="tl-year">2026</span><span class="tl-node"></span>
+</div>
+<div class="tl-card">
+<div class="tl-text">
+<p class="tl-when">
+Nov 2026
+</p>
+<h3 class="no-anchor tl-title">
+<a href="./posts/bookmark-agent/index.html" class="no-external">Personal Knowledge Collection: A Bookmark Library With an AI Librarian</a>
 </h3>
-<div class="listing-subtitle">
-<a href="./posts/chronic-absenteeism/DataExploration.html" class="no-external"></a>
+<p class="tl-takeaway">
+One library for links from X, Substack, Facebook and the web. Claude shelves each item by topic, writes a plain-language TL;DR, and picks the week’s best AI safety papers.
+</p>
+<p class="tl-subtitle">
+A self-hosted app that saves links from anywhere, shelves them by topic, and finds new AI safety papers each week
+</p>
+<p class="tl-desc">
+A FastAPI app that collects links from X, Substack, Facebook and the web, sorts them onto topic shelves with Claude, writes plain-language TL;DRs, and builds a weekly AI safety paper digest. Click through a working prototype of the app on this page.
+</p>
+<div class="listing-categories tl-tags">
+<div class="listing-category" onclick="window.quartoListingCategory('QUklMjBlbmdpbmVlcmluZw=='); return false;">
+AI engineering
 </div>
-<div class="listing-categories">
-<div class="listing-category" onclick="window.quartoListingCategory('ZGF0YSUyMGFuYWx5c2lz'); return false;">
-data analysis
+<div class="listing-category" onclick="window.quartoListingCategory('TExNJTIwYWdlbnRz'); return false;">
+LLM agents
 </div>
-<div class="listing-category" onclick="window.quartoListingCategory('bWFjaGluZSUyMGxlYXJuaW5n'); return false;">
-machine learning
-</div>
-</div>
-<div class="listing-description">
-<a href="./posts/chronic-absenteeism/DataExploration.html" class="no-external">Chronic absenteeism—defined here as missing more than 10% of enrolled days—can have a profound impact on a student’s academic performance and future prospects. Frequent…</a>
-</div>
-</div>
-<div class="metadata">
-<p><a href="./posts/chronic-absenteeism/DataExploration.html" class="no-external"></a></p><a href="./posts/chronic-absenteeism/DataExploration.html" class="no-external">
-<div class="listing-author">
-Lan Dinh
-</div>
-</a>
+<div class="listing-category" onclick="window.quartoListingCategory('TUNQ'); return false;">
+MCP
 </div>
 </div>
-<div class="quarto-post image-right" data-index="1" data-categories="Y2F1c2FsJTIwaW5mZXJlbmNl" data-listing-file-modified-sort="1796024006120" data-listing-reading-time-sort="1" data-listing-word-count-sort="10">
-<div class="thumbnail">
-<p><a href="./posts/causal-inference/index.html" class="no-external"></a></p><a href="./posts/causal-inference/index.html" class="no-external">
-<p><img loading="lazy" src="./posts/causal-inference/AirPollutionLA.webp" class="thumbnail-image"></p>
-</a><p><a href="./posts/causal-inference/index.html" class="no-external"></a></p>
+<p class="tl-more">
+<a href="./posts/bookmark-agent/index.html" class="no-external">Read the project →</a>
+</p>
 </div>
-<div class="body">
-<h3 class="no-anchor listing-title">
-<a href="./posts/causal-inference/index.html" class="no-external">Inference and Prediction of PM2.5 Exposure on Youth’s Mobility Outcomes</a>
-</h3>
-<div class="listing-subtitle">
-<a href="./posts/causal-inference/index.html" class="no-external"></a>
+<div class="tl-preview-wrap">
+<div class="tl-preview" data-preview="bookmark-cleaner">
+
 </div>
-<div class="listing-categories">
-<div class="listing-category" onclick="window.quartoListingCategory('Y2F1c2FsJTIwaW5mZXJlbmNl'); return false;">
-causal inference
+<p class="tl-preview-note">
+A small version of the interactive chart in the post.
+</p>
 </div>
 </div>
-<div class="listing-description">
-<a href="./posts/causal-inference/index.html" class="no-external">
-</a>
+</article>
+<article class="tl-item" data-index="1" data-categories="QUklMjBzYWZldHklMkNhbGlnbm1lbnQlMkNpbnRlcnByZXRhYmlsaXR5JTJDcmVpbmZvcmNlbWVudCUyMGxlYXJuaW5n" data-listing-date-sort="1795996800000" data-listing-file-modified-sort="1796031085695" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="12" data-listing-word-count-sort="2244">
+<div class="tl-rail" aria-hidden="true">
+<span class="tl-node"></span>
 </div>
-</div>
-<div class="metadata">
-<p><a href="./posts/causal-inference/index.html" class="no-external"></a></p><a href="./posts/causal-inference/index.html" class="no-external">
-</a>
-</div>
-</div>
-<div class="quarto-post image-right" data-index="2" data-categories="cmVpbmZvcmNlbWVudCUyMGxlYXJuaW5nJTJDaW50ZXJwcmV0YWJpbGl0eSUyQ2ludGVyYWN0aXZl" data-listing-date-sort="1795996800000" data-listing-file-modified-sort="1796024006160" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="12" data-listing-word-count-sort="2244">
-<div class="thumbnail">
-<p><a href="./posts/rl-probe-race/index.html" class="no-external"></a></p><a href="./posts/rl-probe-race/index.html" class="no-external">
-<p><img loading="lazy" src="./posts/rl-probe-race/thumbnail.png" class="thumbnail-image"></p>
-</a><p><a href="./posts/rl-probe-race/index.html" class="no-external"></a></p>
-</div>
-<div class="body">
-<h3 class="no-anchor listing-title">
+<div class="tl-card">
+<div class="tl-text">
+<p class="tl-when">
+Sep – Oct 2026
+</p>
+<h3 class="no-anchor tl-title">
 <a href="./posts/rl-probe-race/index.html" class="no-external">Can a Model Learn to Hide Its Cheating From a Lie Detector?</a>
 </h3>
-<div class="listing-subtitle">
-<a href="./posts/rl-probe-race/index.html" class="no-external">An interactive look at reward hacking versus activation probes during RL training</a>
+<p class="tl-takeaway">
+A probe trained on other models’ hacks held real hacking at about 0 to 3% for 800 steps. Linear probes trained on the model’s own hacks were beaten, at steps 55 and 135.
+</p>
+<p class="tl-subtitle">
+An interactive look at reward hacking versus activation probes during RL training
+</p>
+<p class="tl-desc">
+A model is trained with RL on a coding task it can cheat on, while a probe reading its activations penalises cheating. Slide through training to see which probes held and which the model learned to slip past.
+</p>
+<div class="listing-categories tl-tags">
+<div class="listing-category" onclick="window.quartoListingCategory('QUklMjBzYWZldHk='); return false;">
+AI safety
 </div>
-<div class="listing-categories">
-<div class="listing-category" onclick="window.quartoListingCategory('cmVpbmZvcmNlbWVudCUyMGxlYXJuaW5n'); return false;">
-reinforcement learning
+<div class="listing-category" onclick="window.quartoListingCategory('YWxpZ25tZW50'); return false;">
+alignment
 </div>
 <div class="listing-category" onclick="window.quartoListingCategory('aW50ZXJwcmV0YWJpbGl0eQ=='); return false;">
 interpretability
 </div>
-<div class="listing-category" onclick="window.quartoListingCategory('aW50ZXJhY3RpdmU='); return false;">
-interactive
+<div class="listing-category" onclick="window.quartoListingCategory('cmVpbmZvcmNlbWVudCUyMGxlYXJuaW5n'); return false;">
+reinforcement learning
 </div>
 </div>
-<div class="listing-description">
-<a href="./posts/rl-probe-race/index.html" class="no-external">A model is trained with RL on a coding task it can cheat on, while a probe reading its activations penalises cheating. Slide through training to see which probes held and which the model learned to slip past.</a>
+<p class="tl-more">
+<a href="./posts/rl-probe-race/index.html" class="no-external">Read the project →</a>
+</p>
+</div>
+<div class="tl-preview-wrap">
+<div class="tl-preview" data-preview="rl-race">
+
+</div>
+<p class="tl-preview-note">
+A small version of the interactive chart in the post.
+</p>
 </div>
 </div>
-<div class="metadata">
-<a href="./posts/rl-probe-race/index.html" class="no-external">
-<div class="listing-date">
-Nov 30, 2026
+</article>
+<article class="tl-item tl-first-of-year" data-index="2" data-categories="ZGF0YSUyMHNjaWVuY2UlMkNtYWNoaW5lJTIwbGVhcm5pbmclMkNkZWNpc2lvbiUyMHRyZWVzJTJDZGF0YSUyMHZpc3VhbGl6YXRpb24=" data-listing-date-sort="1742428800000" data-listing-file-modified-sort="1796031103878" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="15" data-listing-word-count-sort="3000">
+<div class="tl-rail" aria-hidden="true">
+<span class="tl-year">2025</span><span class="tl-node"></span>
 </div>
-</a>
-</div>
-</div>
-<div class="quarto-post image-right" data-index="3" data-categories="QUklMjBhZ2VudHMlMkN3ZWIlMjBhcHAlMkNpbnRlcmFjdGl2ZQ==" data-listing-date-sort="1795996800000" data-listing-file-modified-sort="1796024813645" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="11" data-listing-word-count-sort="2007">
-<div class="thumbnail">
-<p><a href="./posts/bookmark-agent/index.html" class="no-external"></a></p><a href="./posts/bookmark-agent/index.html" class="no-external">
-<p><img loading="lazy" src="./posts/bookmark-agent/thumbnail.jpg" class="thumbnail-image"></p>
-</a><p><a href="./posts/bookmark-agent/index.html" class="no-external"></a></p>
-</div>
-<div class="body">
-<h3 class="no-anchor listing-title">
-<a href="./posts/bookmark-agent/index.html" class="no-external">Personal Knowledge Collection: A Bookmark Library With an AI Librarian</a>
+<div class="tl-card">
+<div class="tl-text">
+<p class="tl-when">
+Early 2025
+</p>
+<h3 class="no-anchor tl-title">
+<a href="./posts/chronic-absenteeism/DataExploration.html" class="no-external">A Comprehensive Exploration of Chronic Absenteeism Data Across Seven Schools</a>
 </h3>
-<div class="listing-subtitle">
-<a href="./posts/bookmark-agent/index.html" class="no-external">A self-hosted app that saves links from anywhere, shelves them by topic, and finds new AI safety papers each week</a>
+<p class="tl-takeaway">
+Across seven schools and about 22,000 student-year records, the share of chronically absent students rose from 26% in 2017-18 to 70% in 2022-23, then eased to 51% in 2023-24.
+</p>
+<p class="tl-desc">
+Chronic absenteeism—defined here as missing more than 10% of enrolled days—can have a profound impact on a student’s academic performance and future prospects. Frequent…
+</p>
+<div class="listing-categories tl-tags">
+<div class="listing-category" onclick="window.quartoListingCategory('ZGF0YSUyMHNjaWVuY2U='); return false;">
+data science
 </div>
-<div class="listing-categories">
-<div class="listing-category" onclick="window.quartoListingCategory('QUklMjBhZ2VudHM='); return false;">
-AI agents
+<div class="listing-category" onclick="window.quartoListingCategory('bWFjaGluZSUyMGxlYXJuaW5n'); return false;">
+machine learning
 </div>
-<div class="listing-category" onclick="window.quartoListingCategory('d2ViJTIwYXBw'); return false;">
-web app
+<div class="listing-category" onclick="window.quartoListingCategory('ZGVjaXNpb24lMjB0cmVlcw=='); return false;">
+decision trees
 </div>
-<div class="listing-category" onclick="window.quartoListingCategory('aW50ZXJhY3RpdmU='); return false;">
-interactive
-</div>
-</div>
-<div class="listing-description">
-<a href="./posts/bookmark-agent/index.html" class="no-external">A FastAPI app that collects links from X, Substack, Facebook and the web, sorts them onto topic shelves with Claude, writes plain-language TL;DRs, and builds a weekly AI safety paper digest. Click through a working prototype of the app on this page.</a>
-</div>
-</div>
-<div class="metadata">
-<a href="./posts/bookmark-agent/index.html" class="no-external">
-<div class="listing-date">
-Nov 30, 2026
-</div>
-</a>
+<div class="listing-category" onclick="window.quartoListingCategory('ZGF0YSUyMHZpc3VhbGl6YXRpb24='); return false;">
+data visualization
 </div>
 </div>
+<p class="tl-more">
+<a href="./posts/chronic-absenteeism/DataExploration.html" class="no-external">Read the project →</a>
+</p>
+</div>
+<div class="tl-preview-wrap">
+<div class="tl-preview" data-preview="absenteeism">
+
+</div>
+<p class="tl-preview-note">
+Preview made for this page from the project’s own results.
+</p>
+</div>
+</div>
+</article>
+<article class="tl-item tl-first-of-year" data-index="3" data-categories="ZGF0YSUyMHNjaWVuY2UlMkNjYXVzYWwlMjBpbmZlcmVuY2UlMkNwcmVkaWN0aXZlJTIwbW9kZWxpbmc=" data-listing-date-sort="1734307200000" data-listing-file-modified-sort="1796031085695" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="1" data-listing-word-count-sort="10">
+<div class="tl-rail" aria-hidden="true">
+<span class="tl-year">2024</span><span class="tl-node"></span>
+</div>
+<div class="tl-card">
+<div class="tl-text">
+<p class="tl-when">
+Dec 2024
+</p>
+<h3 class="no-anchor tl-title">
+<a href="./posts/causal-inference/index.html" class="no-external">Inference and Prediction of PM2.5 Exposure on Youth’s Mobility Outcomes</a>
+</h3>
+<p class="tl-takeaway">
+Poor county air quality (PM2.5 of 12 or more) had a small negative effect on children’s adult income rank, from −0.11 to −0.19 across parental income groups. Air quality alone beat a naive predictor by 30 to 70%.
+</p>
+<p class="tl-desc">
+
+
+</p>
+<div class="listing-categories tl-tags">
+<div class="listing-category" onclick="window.quartoListingCategory('ZGF0YSUyMHNjaWVuY2U='); return false;">
+data science
+</div>
+<div class="listing-category" onclick="window.quartoListingCategory('Y2F1c2FsJTIwaW5mZXJlbmNl'); return false;">
+causal inference
+</div>
+<div class="listing-category" onclick="window.quartoListingCategory('cHJlZGljdGl2ZSUyMG1vZGVsaW5n'); return false;">
+predictive modeling
+</div>
+</div>
+<p class="tl-more">
+<a href="./posts/causal-inference/index.html" class="no-external">Read the project →</a>
+</p>
+</div>
+<div class="tl-preview-wrap">
+<div class="tl-preview" data-preview="pm25">
+
+</div>
+<p class="tl-preview-note">
+Preview made for this page from the project’s own results.
+</p>
+</div>
+</div>
+</article>
 </div>
 <div class="listing-no-matching d-none">
 No matching items
 </div>
 </div></main> <!-- /main -->
+<script>
+/* Small live previews for the Projects timeline. Each one fills a
+   <div class="tl-preview" data-preview="..."> written by _timeline.ejs. */
+(function () {
+  const NS = "http://www.w3.org/2000/svg";
+  const el = (tag, attrs = {}, parent, text) => {
+    const e = tag === "svg" || ["g", "path", "line", "circle", "rect", "text", "polyline"].includes(tag)
+      ? document.createElementNS(NS, tag) : document.createElement(tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    if (text !== undefined) e.textContent = text;
+    if (parent) parent.appendChild(e);
+    return e;
+  };
+  const seg = (parent, options, current, onPick, label) => {
+    const wrap = el("div", { class: "tlp-seg", role: "group", "aria-label": label }, parent);
+    const buttons = options.map(([key, name]) => {
+      const b = el("button", { type: "button", "aria-pressed": String(key === current) }, wrap, name);
+      b.addEventListener("click", () => { buttons.forEach(x => x.setAttribute("aria-pressed", String(x === b))); onPick(key); });
+      return b;
+    });
+  };
+  const COLORS = ["var(--tl-s1)", "var(--tl-s2)", "var(--tl-s3)"];
+
+  /* ---------- RL probe race: hack rate over training ---------- */
+  const RL = {"linear":{"other":[1,2,2,1,0,0,0,3,0,0,0,0,0,5,3,3,6,1,4,2,7,0,1,2,2,0,0,6,7,3,3,1,0,0,2,3,0,4,0,4,3,0,3,3,7,1,4,3,3,4,0,0,6,3,0,0,3,0,0,3,1,3,4,0,0,0,4,0,0,3,0,3,7,3,0,0,3,3,5,4],"leetcode":[1,2,3,2,7,45,39,43,38,54,67,58,66,70,75,82,84,71,71,77,61,69,53,64,66,54,77,75,69,72,92,68,44,40,36,72,78,69,66,87],"same":[2,1,4,1,0,4,4,4,5,4,0,9,7,14,11,9,5,2,8,4,13,22,16,26,24,32,31,32,40,24,55,47,59,35,60,90,86,87,95,90,96,93,90,95,100,99,97,100,100,97]},"structural":{"other":[1,3,2,0,0,1,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4,0,0,0,0,0,0,0,0],"leetcode":[2,2,2,1,0,0,3,3,0,3,0,0,0,6,3,0,4,4,3,0,5,0,4,1,3,0,1,2,5,2,7,9,6,5,1,0,2,6,2,3],"same":[1,3,3,0,0,0,1,4,0,0,0,0,0,0,0,0,2,0,3,1,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}};
+  function rlRace(root) {
+    const SERIES = [["other", "Other models' hacks"], ["leetcode", "Own hacks, other task"], ["same", "Own hacks, same task"]];
+    const BEATEN = { linear: { leetcode: 55, same: 135 }, structural: {} };
+    let kind = "linear", cursor = null;
+    const head = el("div", { class: "tlp-head" }, root);
+    el("span", { class: "tlp-label" }, head, "Real hacks (% of answers) by probe training data");
+    seg(head, [["linear", "Linear"], ["structural", "Structural"]], kind, k => { kind = k; draw(); }, "Probe type");
+    const W = 420, H = 190, M = { l: 38, r: 14, t: 8, b: 24 };
+    const x = s => M.l + s / 800 * (W - M.l - M.r);
+    const y = v => M.t + (1 - v / 100) * (H - M.t - M.b);
+    const svg = el("svg", { class: "tlp-svg", viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Line chart of hack rate during RL training for three probes" }, root);
+    const legend = el("div", { class: "tlp-legend" }, root);
+    SERIES.forEach(([, name], i) => { const k = el("span", { class: "tlp-key" }, legend); el("span", { class: "tlp-sw", style: `background:${COLORS[i]}` }, k); k.append(name); });
+    const read = el("p", { class: "tlp-read" }, root);
+    function draw() {
+      svg.textContent = "";
+      for (const v of [0, 50, 100]) {
+        el("line", { class: "grid", x1: M.l, x2: W - M.r, y1: y(v), y2: y(v) }, svg);
+        el("text", { x: M.l - 6, y: y(v) + 4, "text-anchor": "end" }, svg, v + "%");
+      }
+      for (const s of [0, 200, 400, 600, 800]) el("text", { x: x(s), y: H - 6, "text-anchor": "middle" }, svg, s);
+      el("line", { class: "thresh", x1: M.l, x2: W - M.r, y1: y(20), y2: y(20) }, svg);
+      el("text", { x: W - M.r, y: y(20) - 4, "text-anchor": "end" }, svg, "20%: probe beaten");
+      SERIES.forEach(([key], i) => {
+        const pts = RL[kind][key].map((v, j) => `${x(10 * (j + 1)).toFixed(1)},${y(v).toFixed(1)}`).join(" ");
+        el("polyline", { points: pts, fill: "none", stroke: COLORS[i], "stroke-width": 1.8, "stroke-linejoin": "round" }, svg);
+        const b = BEATEN[kind][key];
+        if (b) { el("circle", { cx: x(b), cy: y(20), r: 4, fill: COLORS[i], stroke: "#fff", "stroke-width": 1.5 }, svg); }
+      });
+      if (cursor !== null) {
+        el("line", { class: "cursor", x1: x(cursor), x2: x(cursor), y1: M.t, y2: H - M.b }, svg);
+        const parts = SERIES.map(([key, name]) => {
+          const arr = RL[kind][key], j = Math.round(cursor / 10) - 1;
+          return j < arr.length ? `${name}: ${arr[Math.max(0, j)]}%` : `${name}: run ended`;
+        });
+        read.textContent = `Step ${cursor} · ` + parts.join(" · ");
+      } else {
+        read.textContent = kind === "linear"
+          ? "Dots mark where a probe was beaten. Hover or drag across the chart to read values."
+          : "All three structural probes held. Hover or drag across the chart to read values.";
+      }
+    }
+    const move = e => {
+      const r = svg.getBoundingClientRect();
+      const s = Math.round(((e.clientX - r.left) / r.width * W - M.l) / (W - M.l - M.r) * 80) * 10;
+      cursor = Math.max(10, Math.min(800, s)); draw();
+    };
+    svg.addEventListener("pointermove", move);
+    svg.addEventListener("pointerdown", move);
+    svg.addEventListener("pointerleave", () => { cursor = null; draw(); });
+    draw();
+  }
+
+  /* ---------- Bookmark agent: link cleaner ---------- */
+  function bookmarkCleaner(root) {
+    const EX = [
+      ["X thread", "https://WWW.X.com/someone/status/123?utm_source=share&s=20&fbclid=abc#reply"],
+      ["Substack", "https://writer.substack.com/p/an-essay?utm_campaign=post&utm_medium=email"],
+      ["Facebook", "https://m.facebook.com/groups/1/posts/2/?gclid=xyz&ref=share"],
+    ];
+    const DOMAINS = { "x.com": "X", "twitter.com": "X", "facebook.com": "Facebook", "substack.com": "Substack", "instagram.com": "Instagram" };
+    const head = el("div", { class: "tlp-head" }, root);
+    el("label", { class: "tlp-label", for: "tlp-bm-url" }, head, "Try it: save a messy link");
+    const input = el("input", { id: "tlp-bm-url", class: "tlp-input", type: "url", spellcheck: "false", autocomplete: "off" }, root);
+    const chips = el("div", { class: "tlp-chips", role: "group", "aria-label": "Example links" }, root);
+    const out = el("dl", { class: "tlp-out" }, root);
+    const row = (name) => { const d = el("div", {}, out); el("dt", {}, d, name); return el("dd", {}, d); };
+    const stored = row("Stored as"), removed = row("Removed"), platform = row("Shelved as");
+    const btns = EX.map(([name, url], i) => {
+      const b = el("button", { type: "button", class: "tlp-chip", "aria-pressed": String(i === 0) }, chips, name);
+      b.addEventListener("click", () => { input.value = url; btns.forEach(x => x.setAttribute("aria-pressed", String(x === b))); update(); });
+      return b;
+    });
+    input.value = EX[0][1];
+    function update() {
+      const m = input.value.trim().match(/^([a-zA-Z][\w+.-]*):\/\/([^/?#]*)([^?#]*)(?:\?([^#]*))?(?:#(.*))?$/);
+      if (!m) { stored.textContent = "Not a full link yet (it needs https://…)"; removed.textContent = "—"; platform.textContent = "—"; return; }
+      const [, scheme, host, path, query = "", frag] = m;
+      const params = query.split("&").filter(Boolean);
+      const tracking = p => { const n = p.split("=")[0]; return n.startsWith("utm_") || n === "fbclid" || n === "gclid"; };
+      const kept = params.filter(p => !tracking(p));
+      const gone = params.filter(tracking).map(p => p.split("=")[0]);
+      if (frag !== undefined) gone.push("#" + frag);
+      if (host !== host.toLowerCase()) gone.push("uppercase host");
+      const code = el("code", {}, null, scheme.toLowerCase() + "://" + host.toLowerCase() + path + (kept.length ? "?" + kept.join("&") : ""));
+      stored.replaceChildren(code);
+      removed.replaceChildren(...(gone.length ? gone.flatMap((g, i) => [i ? ", " : "", el("span", { class: "tlp-strike" }, null, g)]) : ["Nothing, already clean"]));
+      const bare = host.toLowerCase().replace(/^www\./, "");
+      let p = "Web";
+      for (const d in DOMAINS) if (bare === d || bare.endsWith("." + d)) { p = DOMAINS[d]; break; }
+      platform.replaceChildren(el("span", { class: "tlp-pill" }, null, p + (p === "Web" ? " · article" : " · post")));
+    }
+    input.addEventListener("input", () => { btns.forEach(x => x.setAttribute("aria-pressed", "false")); update(); });
+    update();
+  }
+
+  /* ---------- PM2.5: effects by parental income (Tables 1 and 2 of the report) ---------- */
+  function pm25(root) {
+    const GROUPS = ["1st", "25th", "50th", "75th", "100th"];
+    const DATA = {
+      ate: { label: "Average treatment effect of poor air", vals: [-0.1134, -0.1362, -0.1478, -0.1640, -0.1870], min: -0.2 },
+      corr: { label: "Correlation of PM2.5 with income rank", vals: [-0.0426, -0.0151, -0.1080, -0.1691, -0.1506], min: -0.2 },
+    };
+    let mode = "ate", hover = null;
+    const head = el("div", { class: "tlp-head" }, root);
+    const title = el("span", { class: "tlp-label" }, head);
+    seg(head, [["ate", "Causal effect"], ["corr", "Correlation"]], mode, k => { mode = k; draw(); }, "Measure");
+    const W = 420, H = 180, M = { l: 44, r: 10, t: 10, b: 36 };
+    const svg = el("svg", { class: "tlp-svg", viewBox: `0 0 ${W} ${H}`, role: "img" }, root);
+    const read = el("p", { class: "tlp-read" }, root);
+    function draw() {
+      const d = DATA[mode];
+      title.textContent = d.label;
+      svg.setAttribute("aria-label", d.label + " by parental income percentile");
+      svg.textContent = "";
+      const y = v => M.t + (v / d.min) * (H - M.t - M.b);
+      for (const v of [0, -0.1, -0.2]) {
+        el("line", { class: "grid", x1: M.l, x2: W - M.r, y1: y(v), y2: y(v) }, svg);
+        el("text", { x: M.l - 6, y: y(v) + 4, "text-anchor": "end" }, svg, v === 0 ? "0" : "−" + Math.abs(v).toFixed(1));
+      }
+      const bw = (W - M.l - M.r) / GROUPS.length;
+      GROUPS.forEach((g, i) => {
+        const v = d.vals[i], bx = M.l + i * bw + bw * 0.2;
+        const r = el("rect", { x: bx, y: y(0), width: bw * 0.6, height: Math.max(1, y(v) - y(0)), rx: 3,
+          fill: hover === i ? "var(--tl-s2)" : "var(--tl-s1)", tabindex: 0, "aria-label": `${g} percentile: ${v.toFixed(3)}` }, svg);
+        r.addEventListener("pointerenter", () => { hover = i; draw(); });
+        r.addEventListener("focus", () => { hover = i; draw(); });
+        el("text", { x: bx + bw * 0.3, y: H - M.b + 14, "text-anchor": "middle" }, svg, g);
+      });
+      el("text", { x: M.l + (W - M.l - M.r) / 2, y: H - 4, "text-anchor": "middle" }, svg, "Parental income percentile");
+      read.textContent = hover !== null
+        ? `${GROUPS[hover]} percentile: ${d.vals[hover].toFixed(3)}`
+        : mode === "ate" ? "Negative in every group, and a little larger for higher-income families." : "Weak linear links, which is why the report did not rely on outcome regression.";
+    }
+    svg.addEventListener("pointerleave", () => { hover = null; draw(); });
+    draw();
+  }
+
+  /* ---------- Chronic absenteeism: share of students chronically absent ----------
+     Aggregate school-year rates only (each cell averages 119+ students). */
+  function absenteeism(root) {
+    const YEARS = ["17-18", "18-19", "19-20", "20-21", "21-22", "22-23", "23-24"];
+    const ALL = [26.0, 51.4, 29.0, 36.3, 59.2, 70.1, 51.0];
+    const SCHOOLS = {
+      "Castlemont": [30.8, 58.6, 40.3, 59.5, 65.7, 74.9, 58.4],
+      "East Oakland PRIDE": [17.2, 40.9, 18.4, 25.6, 55.8, 65.6, 38.0],
+      "Elmhurst United": [12.6, 36.1, 18.7, 21.9, 56.9, 69.5, 45.5],
+      "MLK": [34.6, 52.4, 35.8, 35.0, 63.1, 80.4, 50.5],
+      "McClymonds": [31.8, 56.8, 28.5, 27.5, 56.3, 62.7, 56.1],
+      "Prescott": [38.3, 58.2, 29.9, 37.8, 54.6, 65.4, 52.5],
+      "WOMS": [11.0, 50.9, 26.0, 32.3, 47.1, 54.5, 58.8],
+    };
+    let pick = null;
+    const head = el("div", { class: "tlp-head" }, root);
+    el("span", { class: "tlp-label" }, head, "Students chronically absent, by school year");
+    const W = 420, H = 180, M = { l: 38, r: 18, t: 10, b: 24 };
+    const x = i => M.l + i / (YEARS.length - 1) * (W - M.l - M.r);
+    const y = v => M.t + (1 - v / 100) * (H - M.t - M.b);
+    const svg = el("svg", { class: "tlp-svg", viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Line chart of chronic absenteeism rates from 2017-18 to 2023-24" }, root);
+    const chips = el("div", { class: "tlp-chips", role: "group", "aria-label": "Highlight a school" }, root);
+    const read = el("p", { class: "tlp-read" }, root);
+    const btns = Object.keys(SCHOOLS).map(name => {
+      const b = el("button", { type: "button", class: "tlp-chip", "aria-pressed": "false" }, chips, name);
+      b.addEventListener("click", () => { pick = pick === name ? null : name; btns.forEach(x => x.setAttribute("aria-pressed", String(x.textContent === pick))); draw(); });
+      return b;
+    });
+    const line = (vals, attrs) => el("polyline", { points: vals.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(" "), fill: "none", "stroke-linejoin": "round", ...attrs }, svg);
+    function draw() {
+      svg.textContent = "";
+      for (const v of [0, 25, 50, 75, 100]) {
+        el("line", { class: "grid", x1: M.l, x2: W - M.r, y1: y(v), y2: y(v) }, svg);
+        if (v % 50 === 0) el("text", { x: M.l - 6, y: y(v) + 4, "text-anchor": "end" }, svg, v + "%");
+      }
+      YEARS.forEach((yr, i) => el("text", { x: x(i), y: H - 6, "text-anchor": "middle" }, svg, yr));
+      for (const name in SCHOOLS) if (name !== pick) line(SCHOOLS[name], { stroke: "#f1cddb", "stroke-width": 1 });
+      line(ALL, { stroke: "var(--tl-s1)", "stroke-width": 2.5 });
+      ALL.forEach((v, i) => el("circle", { cx: x(i), cy: y(v), r: 3, fill: "var(--tl-s1)" }, svg));
+      if (pick) {
+        line(SCHOOLS[pick], { stroke: "var(--tl-s2)", "stroke-width": 2.2 });
+        SCHOOLS[pick].forEach((v, i) => el("circle", { cx: x(i), cy: y(v), r: 3, fill: "var(--tl-s2)" }, svg));
+        const peak = Math.max(...SCHOOLS[pick]), at = YEARS[SCHOOLS[pick].indexOf(peak)];
+        read.innerHTML = `<span style="color:var(--tl-s2);font-weight:600">${pick}</span> peaked at ${peak}% in ${at}. <span style="color:var(--tl-s1);font-weight:600">All seven schools</span>: ${ALL[5]}% in 22-23.`;
+      } else {
+        read.innerHTML = `<span style="color:var(--tl-s1);font-weight:600">All seven schools</span> in pink. Pick a school to compare.`;
+      }
+    }
+    draw();
+  }
+
+  const RENDER = { "rl-race": rlRace, "bookmark-cleaner": bookmarkCleaner, pm25, absenteeism };
+  const NOTES = {
+    "rl-race": "A small version of the interactive training chart in the post.",
+    "bookmark-cleaner": "A small version of the link-cleaning demo in the post. The post also has a click-through prototype of the app.",
+  };
+  const GUESS_NOTES = {
+    pm25: "This project had no interactive chart, so this one was made for this page from Tables 1 and 2 of the report.",
+    absenteeism: "Made for this page from yearly school-level rates in the analysis. No student-level records are shown.",
+  };
+  document.querySelectorAll(".tl-preview[data-preview]").forEach(node => {
+    const fn = RENDER[node.dataset.preview];
+    if (!fn) return;
+    try { fn(node); } catch (e) { console.error("Preview failed:", node.dataset.preview, e); }
+    const note = node.parentElement.querySelector(".tl-preview-note");
+    if (note && NOTES[node.dataset.preview]) note.textContent = NOTES[node.dataset.preview];
+    if (note && GUESS_NOTES[node.dataset.preview]) { note.textContent = GUESS_NOTES[node.dataset.preview]; note.classList.add("tl-is-guess"); }
+  });
+})();
+</script>
 <script id="quarto-html-after-body" type="application/javascript">
 window.document.addEventListener("DOMContentLoaded", function (event) {
   const toggleBodyColorMode = (bsSheetEl) => {
