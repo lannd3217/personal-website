@@ -4,7 +4,8 @@
     "items": [
       "/posts/chronic-absenteeism/DataExploration.html",
       "/posts/causal-inference/index.html",
-      "/posts/rl-probe-race/index.html"
+      "/posts/rl-probe-race/index.html",
+      "/posts/bookmark-agent/index.html"
     ]
   }
 ]
