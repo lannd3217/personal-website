@@ -11,7 +11,7 @@ image: thumbnail.png
 ---
 
 ::: {.callout-note appearance="simple"}
-This is joint research with **Siddharth Gadepalli**, who built the RL coding environment, and **Will**, who built the probe-transfer pipeline. I ran the off-policy probe experiments shown here. Results are preliminary and not yet published.
+This is joint research with **Siddharth Gadepalli** and **Arnav Mahjan**. I ran the off-policy probe experiments shown here. Results are preliminary and not yet published.
 :::
 
 ## The setup in plain language

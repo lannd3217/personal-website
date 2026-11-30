@@ -123,7 +123,7 @@
     "href": "posts/rl-probe-race/index.html",
     "title": "Can a Model Learn to Hide Its Cheating From a Lie Detector?",
     "section": "",
-    "text": "This is joint research with Siddharth Gadepalli, who built the RL coding environment, and Will, who built the probe-transfer pipeline. I ran the off-policy probe experiments shown here. Results are preliminary and not yet published."
+    "text": "This is joint research with Siddharth Gadepalli and Arnav Mahjan. I ran the off-policy probe experiments shown here. Results are preliminary and not yet published."
   },
   {
     "objectID": "posts/rl-probe-race/index.html#the-setup-in-plain-language",
