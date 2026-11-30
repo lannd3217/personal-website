@@ -1,0 +1,226 @@
+---
+title: "Job Hunting AI Mentor: Interview Prep Answers Grounded in Real Sources"
+subtitle: "A retrieval-augmented (RAG) assistant for early-career data science and ML candidates, and an honest look at where it works"
+date: 2026-03-11
+description: "A RAG system built with LangChain and ChromaDB that answers interview questions from ten curated interview-prep books, guides and Reddit threads, then grades itself with RAGAS. Step through real questions to see what it retrieved, what it said, and how it scored."
+categories:
+  - AI engineering
+  - RAG
+  - LLM evaluation
+image: thumbnail.png
+timeline:
+  when: "Jan – Mar 2026"
+  sort: "2026-03-11"
+  takeaway: "An on-demand interview mentor for early-career data scientists. Ask a technical or job-search question and get an answer drawn only from trusted interview-prep books, guides and real new-grad Reddit threads, with every source cited."
+  preview: interview-rag
+---
+
+::: {.callout-note appearance="simple"}
+Code: [github.com/lannd3217/Interview_RAG](https://github.com/lannd3217/Interview_RAG). The questions, sources and scores on this page are the project's real evaluation results. The passages shown are short paraphrases of what was retrieved, not the books' text, and the answers are shortened.
+:::
+
+## Why I built it
+
+Mentorship helped me most when I was job hunting, but good mentors have limited hours. I wanted something I could ask at 1 a.m. before an interview, that answers from sources I trust rather than from a chatbot's general memory, and that shows me where each answer came from.
+
+## Try it: ask the mentor
+
+Pick a question. The demo walks through the same four steps the real system runs: embed the question, pull the two closest passages out of 4,523 chunks, have a small local model write an answer from only those passages, and have a stronger model grade the result. The first five worked; the last three show the three ways it failed.
+
+```{=html}
+<div class="ir-demo" id="ir-ask">
+  <div class="ir-qs" role="group" aria-label="Pick a question"></div>
+  <ol class="ir-steps" aria-label="Pipeline steps">
+    <li data-s="0"><b>Embed</b><span>MiniLM, 384 dims</span></li>
+    <li data-s="1"><b>Retrieve</b><span>top 2 of 4,523</span></li>
+    <li data-s="2"><b>Generate</b><span>TinyLlama 1.1B</span></li>
+    <li data-s="3"><b>Grade</b><span>RAGAS · GPT-4o-mini</span></li>
+  </ol>
+  <div class="ir-panel" aria-live="polite">
+    <h4>Retrieved passages <small>(paraphrased)</small></h4>
+    <div class="ir-ctx"></div>
+    <h4>Answer <small>(shortened)</small></h4>
+    <p class="ir-ans"></p>
+    <h4>Grade</h4>
+    <div class="ir-scores"></div>
+    <p class="ir-why"></p>
+  </div>
+  <button type="button" class="ir-replay">Replay steps</button>
+</div>
+```
+
+## How it works
+
+1. **Collect sources.** Ten documents: two interview books (*Machine Learning Interviews* by Susan Shu Chang and *Cracking the Data Science Interview*), a statistics textbook, an A/B testing literature review, five company and community prep guides, and a compilation of r/datascience new-grad threads for the real-world side.
+2. **Clean and chunk.** PyMuPDF reads the PDFs. A cleaning step strips PDF artifacts, page numbers and Reddit interface text ("Upvote", "Share", sidebars). LangChain's recursive splitter cuts everything into overlapping chunks.
+3. **Embed and store.** Each chunk becomes a 384-number vector with `all-MiniLM-L6-v2` and goes into a persistent ChromaDB collection.
+4. **Retrieve.** A question is embedded the same way, and the two nearest chunks are returned with their source.
+5. **Generate.** TinyLlama 1.1B Chat, running locally with no API key, gets a system prompt that tells it to answer only from the passages.
+6. **Evaluate.** RAGAS scores each answer on 30 hand-written questions with reference answers, using GPT-4o-mini as the judge.
+
+I also tried hybrid retrieval (BM25 keyword search blended with vector search), query rewriting and query decomposition. They are in the retrieval notebook but not in the evaluated pipeline.
+
+## Results
+
+Two numbers per question. **Context precision** asks whether the retrieved passages were actually relevant to the question. **Faithfulness** asks whether each claim in the answer is supported by those passages, so a low score means the model added things its sources did not say.
+
+```{=html}
+<div class="ir-demo" id="ir-chart">
+  <div class="ir-chart-head">
+    <span class="ir-chart-label">Score by question type (each dot is one question)</span>
+    <div class="ir-seg" role="group" aria-label="Metric">
+      <button type="button" data-m="cp" aria-pressed="true">Context precision</button>
+      <button type="button" data-m="f" aria-pressed="false">Faithfulness</button>
+    </div>
+  </div>
+  <svg class="ir-svg" role="img" aria-label="Dot plot of RAGAS scores for 30 questions in four groups"></svg>
+  <p class="ir-read">Hover or tap a dot to read its question.</p>
+</div>
+```
+
+::: {.ir-table}
+
+| Question type | n | Context precision | Faithfulness |
+|---|---:|---:|---:|
+| ML concepts | 12 | 0.96 | 0.71 |
+| Career and mindset | 4 | 1.00 | 0.71 |
+| Interview prep | 10 | 0.50 | 0.59 |
+| A/B testing and stats | 4 | 0.38 | 0.31 |
+| **All** | **30** | **0.73** | **0.62** |
+
+:::
+
+One faithfulness score is missing: the time series answer looped and could not be graded.
+
+## What I learned
+
+- **Retrieval decides most of the outcome.** Where the right passage came back, answers were mostly sound. Where it did not, no prompt could save them.
+- **The A/B testing gap is a source problem, not a model problem.** The only A/B testing source is an academic literature review, and its densest chunks are citation lists. Those match "A/B testing" well in vector space and say nothing useful. A practitioner's guide would fix more than any retrieval trick.
+- **Book indexes and tables of contents pollute retrieval.** For "how do I prepare for a recruiter screen", one of the two passages was the book's index page. Stripping front and back matter at ingestion is the cheapest next fix.
+- **A 1.1B model is the ceiling on faithfulness.** TinyLlama often restates the question, pads with generic advice, or loops. It was the right choice for a free, local first version; a larger model is the obvious next step.
+- **Measure before tuning.** Having 30 graded questions turned "it seems okay" into a list of specific failures to fix, in order.
+
+## What's next
+
+The long-term idea is to scale real mentorship: add anonymized notes from mentoring sessions (with consent) and professionals' career stories, then tailor answers to a person's background and career stage.
+
+```{=html}
+<script>
+(function () {
+  /* Real RAGAS results from ragas_results.csv: [group, question, faithfulness, context precision]. */
+  const GROUPS = [["ml", "ML concepts"], ["career", "Career & mindset"], ["prep", "Interview prep"], ["ab", "A/B testing & stats"]];
+  const R = [["ml","What is the bias-variance tradeoff?",0.67,1],["ml","Explain the difference between supervised and unsupervised learning.",0.89,1],["ml","How is k-nearest neighbors different from k-means clustering?",0.88,1],["ml","Define precision and recall in a classification problem.",0.78,1],["ml","What does the ROC curve represent?",0.5,1],["ml","What is the F1 score and when is it useful?",0.8,1],["ml","Explain the difference between Type I and Type II errors.",0.67,1],["ml","What is the difference between L1 and L2 regularization?",0.5,1],["ml","How would you handle an imbalanced classification dataset?",0.62,1],["ml","When would you use classification instead of regression?",0.54,0.5],["ml","What is the bias-variance decomposition telling us about model error?",1,1],["ml","What is the difference between a generative and a discriminative model?",0.62,1],["prep","How should you prepare for a recruiter screening call for a machine learning role?",0.12,0],["prep","What is an effective strategy for choosing what to study before a technical interview?",1,0],["prep","How can you structure your preparation for coding interviews that include data and ML questions?",0.08,0],["prep","During a recruiter call, how should you talk about your past projects?",0.88,1],["prep","What is the main goal of behavioral interviews in data science or ML roles?",0.82,1],["prep","How should a new grad prioritize their time when preparing for multiple interview rounds?",0.44,0],["prep","What is a sensible interview prep plan for Meta-style ML interviews?",1,0.5],["prep","How can reviewing past mistakes help you improve between interview rounds?",0.75,0.5],["prep","Why is it important to think out loud during technical interviews?",0.78,1],["prep","How can you avoid over-preparing only for brainteaser questions when targeting data science roles?",0,1],["career","Why do referrals matter in the machine learning and data science job search?",0.71,1],["career","What mindset should a new-grad data scientist have when being asked to build agentic AI without prior experience?",0.88,1],["career","What is a realistic expectation about on-the-job learning for new data scientists?",0.43,1],["career","Why is networking emphasized as a key part of breaking into ML roles?",0.82,1],["ab","What is the purpose of an A/B test in a product context?",0.5,0.5],["ab","Why is randomization important in A/B testing?",0,0],["ab","How would you explain the difference between statistical significance and practical significance in an experiment?",0.43,0],["ab","What cross-validation strategy is appropriate for time series modeling?",null,1]];
+
+  /* Demo questions. Sources and scores are real; passages are paraphrased and answers shortened. */
+  const BOOK1 = "Machine Learning Interviews", BOOK2 = "Cracking the Data Science Interview";
+  const Q = [
+    { q: "What is the bias-variance tradeoff?", f: 0.67, cp: 1, ok: true,
+      ctx: [[BOOK1, "Bias–variance comes up constantly in ML interviews: bias is error from an underfit, oversimplified model; variance comes from overfitting the training set."], [BOOK2, "Practice question with model answer: the tradeoff balances fitting the training data well against generalizing to new data."]],
+      ans: "The bias-variance trade-off is the balance between a model's ability to fit the training data well (low bias) and to generalize to unseen data (low variance). More complexity lowers bias but raises variance.",
+      why: "Both passages were on topic. The answer is correct but opens by describing the prompt (\"The context provided is an interview preparation assistant…\"), and the judge could not tie that sentence to the sources." },
+    { q: "What is the difference between L1 and L2 regularization?", f: 0.5, cp: 1, ok: true,
+      ctx: [[BOOK2, "Practice question with model answer: L1 pushes some coefficients exactly to zero (sparsity); L2 shrinks them toward zero without removing them."], [BOOK2, "Regularization adds a penalty to the regression objective so the model avoids very large coefficients."]],
+      ans: "L1 encourages sparsity by forcing some coefficients to exactly zero, while L2 shrinks coefficients toward zero but rarely eliminates them. L1 is commonly used in logistic regression, while L2 is commonly used in linear regression.",
+      why: "Retrieval was perfect and the first sentence is right. The second sentence is invented, and the sources do not support it, which halves the faithfulness score." },
+    { q: "Why is it important to think out loud during technical interviews?", f: 0.78, cp: 1, ok: true,
+      ctx: [[BOOK1, "Narrate while you code (\"I'll write tests next, deciding what to test…\") so the interviewer can follow your direction, and it helps you too."], [BOOK1, "FAQ: if thinking aloud really distracts you, say so and pause to think instead."]],
+      ans: "Thinking out loud helps the interviewer understand the direction you're taking and can even help you. However, if you know thinking aloud will distract you, it's best to avoid it.",
+      why: "A clean case: both passages came from the same section of one book and the answer stays close to them." },
+    { q: "What mindset should a new grad have when asked to build agentic AI with no prior experience?", f: 0.88, cp: 1, ok: true,
+      ctx: [["r/datascience new-grad threads", "A senior data scientist: everyone is being asked to do agentic AI now, even people with little experience in it."], ["r/datascience new-grad threads", "Common first-job situation: agent and LLM work leans more on system design, evaluation and iteration than on new math."]],
+      ans: "Approach it with curiosity and a beginner's mindset, focus on understanding the problem and constraints rather than fancy new math, and be willing to ask questions and push back on vague expectations.",
+      why: "This is what the Reddit source is for: practical, current advice that no textbook has. Retrieval found two on-topic comments." },
+    { q: "Why do referrals matter in the ML and data science job search?", f: 0.71, cp: 1, ok: true,
+      ctx: [[BOOK1, "People rarely refer someone after one meeting; many large companies pay referral bonuses, which gives employees a reason to."], [BOOK1, "Warning: a referral usually only gets you past the first round. The later interviews are still up to you."]],
+      ans: "Companies give referral bonuses to encourage employees to refer people. Referrals can help you get hired but are not a silver bullet: they may only get you through the first round.",
+      why: "Good retrieval and a mostly grounded answer. It loses points for a closing example about an intern that is not in the passages." },
+    { q: "How should you prepare for a recruiter screening call for an ML role?", f: 0.12, cp: 0, ok: false, fail: "Retrieval hit an index page",
+      ctx: [[BOOK2, "Chapter intro: what to expect when the first recruiter call comes, building on earlier job-search tips. (Introduces the topic but gives no advice.)"], [BOOK1, "Back-of-book index: \"prep, recruiter screening… scheduling the interview… time zone assistance…\""]],
+      ans: "1. Pat yourself on the back for receiving the call. 2. Schedule the interview as soon as possible. 3. Check your schedule… 4. Research the company and the role… 7. Practice answering common interview questions…",
+      why: "One passage was literally the book's index, so the model fell back on generic advice the sources never gave. Fix: drop indexes and tables of contents at ingestion." },
+    { q: "Why is randomization important in A/B testing?", f: 0, cp: 0, ok: false, fail: "Wrong kind of source",
+      ctx: [["A/B testing literature review", "A table of reference numbers grouped by research topic: experimentation platforms, A/B testing at scale…"], ["A/B testing literature review", "Earlier surveys covered research topics, experiment types, tooling and metrics."]],
+      ans: "Randomization refers to the need for a randomized control group (RCG) in A/B testing to ensure that the results are truly representative of the population being tested…",
+      why: "The only A/B testing source is an academic review, and its citation lists matched the words \"A/B testing\" best. Nothing retrieved explains randomization, so the whole answer is ungrounded." },
+    { q: "What cross-validation strategy is appropriate for time series?", f: null, cp: 1, ok: false, fail: "Generation looped",
+      ctx: [["41 Essential ML Interview Questions", "Q15: which cross-validation technique for time series? Standard k-fold leaks the future; use forward chaining (train on the past, test on the next block)."], ["41 Essential ML Interview Questions", "Q14: the difference between generative and discriminative models."]],
+      ans: "Answer: Question: Q15- What cross-validation technique would you use on a time series dataset? Answer: Question: Q15- What cross-validation technique would you use on a time series dataset? Answer: …",
+      why: "Retrieval found exactly the right passage, but the 1.1B model got stuck copying the question format and never answered. The judge could not score it. A larger model would fix this." },
+  ];
+
+  /* ---------- Ask the mentor ---------- */
+  const ask = document.getElementById("ir-ask");
+  const qs = ask.querySelector(".ir-qs"), steps = [...ask.querySelectorAll(".ir-steps li")];
+  const ctxEl = ask.querySelector(".ir-ctx"), ansEl = ask.querySelector(".ir-ans"), scEl = ask.querySelector(".ir-scores"), whyEl = ask.querySelector(".ir-why");
+  const parts = [ctxEl, ansEl, scEl, whyEl];
+  let cur = 0, timers = [];
+  const fmt = v => v === null ? "not scored" : v.toFixed(2);
+  const bar = (label, v) => `<div class="ir-score"><span>${label}</span><span class="ir-track"><span style="width:${(v ?? 0) * 100}%"></span></span><strong>${fmt(v)}</strong></div>`;
+  Q.forEach((d, i) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "ir-q" + (d.ok ? "" : " ir-q-fail");
+    b.innerHTML = (d.ok ? "" : '<span class="ir-flag">✕</span>') + d.q;
+    b.addEventListener("click", () => show(i));
+    qs.appendChild(b);
+  });
+  function show(i) {
+    cur = i; const d = Q[i];
+    timers.forEach(clearTimeout); timers = [];
+    qs.querySelectorAll("button").forEach((b, j) => b.setAttribute("aria-pressed", String(j === i)));
+    ctxEl.innerHTML = d.ctx.map(([src, txt], k) => `<div class="ir-chunk"><span class="ir-src">#${k + 1} · ${src}</span><p>${txt}</p></div>`).join("");
+    ansEl.textContent = d.ans;
+    scEl.innerHTML = bar("Context precision", d.cp) + bar("Faithfulness", d.f);
+    whyEl.innerHTML = (d.fail ? `<strong>${d.fail}.</strong> ` : "") + d.why;
+    const reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    steps.forEach(s => s.classList.remove("on"));
+    parts.forEach(p => p.classList.add("ir-hide"));
+    const reveal = [[0, null], [1, ctxEl], [2, ansEl], [3, scEl]];
+    reveal.forEach(([s, p], k) => timers.push(setTimeout(() => {
+      steps[s].classList.add("on"); if (p) p.classList.remove("ir-hide");
+      if (s === 3) whyEl.classList.remove("ir-hide");
+    }, reduce ? 0 : k * 450)));
+  }
+  ask.querySelector(".ir-replay").addEventListener("click", () => show(cur));
+  show(0);
+
+  /* ---------- Results dot plot ---------- */
+  const chart = document.getElementById("ir-chart"), svg = chart.querySelector("svg"), read = chart.querySelector(".ir-read");
+  const NS = "http://www.w3.org/2000/svg";
+  const mk = (t, a, p, txt) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (txt !== undefined) e.textContent = txt; p.appendChild(e); return e; };
+  const W = 640, RH = 54, L = 150, Rr = 20, T = 10, B = 26, H = T + GROUPS.length * RH + B;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  const x = v => L + v * (W - L - Rr);
+  let metric = "cp";
+  function draw() {
+    svg.textContent = "";
+    for (const v of [0, .25, .5, .75, 1]) {
+      mk("line", { x1: x(v), x2: x(v), y1: T, y2: H - B, class: "grid" }, svg);
+      mk("text", { x: x(v), y: H - 8, "text-anchor": "middle" }, svg, v);
+    }
+    GROUPS.forEach(([g, name], gi) => {
+      const cy = T + gi * RH + RH / 2;
+      const rows = R.filter(r => r[0] === g), vals = rows.map(r => metric === "cp" ? r[3] : r[2]).filter(v => v !== null);
+      const mean = vals.reduce((a, b) => a + b, 0) / vals.length;
+      mk("text", { x: L - 10, y: cy - 2, "text-anchor": "end", class: "gname" }, svg, name);
+      mk("text", { x: L - 10, y: cy + 13, "text-anchor": "end" }, svg, `avg ${mean.toFixed(2)} · n=${vals.length}`);
+      mk("rect", { x: x(0), y: cy - 15, width: x(mean) - x(0), height: 30, rx: 4, class: "meanbar" }, svg);
+      const seen = {};
+      rows.forEach(r => {
+        const v = metric === "cp" ? r[3] : r[2]; if (v === null) return;
+        const key = v.toFixed(2); const n = seen[key] = (seen[key] || 0) + 1;
+        /* stack ties in a small grid: up to 3 per column, columns step away from the value */
+        const row = (n - 1) % 3 - 1, col = Math.floor((n - 1) / 3), dir = v > .5 ? -1 : 1;
+        const c = mk("circle", { cx: x(v) + dir * col * 10, cy: cy + row * 10, r: 4.5, class: "dot", tabindex: 0 }, svg);
+        const say = () => { read.textContent = `${r[1]} → ${metric === "cp" ? "context precision" : "faithfulness"} ${fmt(v)}`; };
+        c.addEventListener("pointerenter", say); c.addEventListener("focus", say); c.addEventListener("click", say);
+      });
+    });
+  }
+  chart.querySelectorAll(".ir-seg button").forEach(b => b.addEventListener("click", () => {
+    chart.querySelectorAll(".ir-seg button").forEach(o => o.setAttribute("aria-pressed", String(o === b)));
+    metric = b.dataset.m; read.textContent = "Hover or tap a dot to read its question."; draw();
+  }));
+  draw();
+})();
+</script>
+```

@@ -190,6 +190,84 @@
   }
 
   /* ---------- PM2.5: effects by parental income (Tables 1 and 2 of the report) ---------- */
+  /* ---------- Interview RAG: ask the mentor ----------
+     Real questions, sources and answers from the project's evaluation run,
+     shortened. Typed questions are matched to the closest one here. */
+  function interviewRag(root) {
+    const BOOK = "📘", POST = "💬";
+    const QA = [
+      { q: "How do I stand out when I'm asked to build agentic AI with no experience?",
+        a: [["Approach it with curiosity and a beginner's mindset: focus on understanding the problem and its constraints rather than fancy new math.", 1], ["Ask questions and push back on vague expectations; agent work leans on system design, evaluation and iteration.", 2]],
+        src: [[POST, "r/datascience · senior DS on agentic AI"], [POST, "r/datascience · new-grad first-job thread"]] },
+      { q: "Why should I think out loud in a technical interview?",
+        a: [["It helps the interviewer follow the direction you're taking, and it can even help you.", 1], ["If thinking aloud really distracts you, say so and pause to think instead.", 2]],
+        src: [[BOOK, "Machine Learning Interviews · coding chapter"], [BOOK, "Machine Learning Interviews · FAQ"]] },
+      { q: "Do referrals actually matter for ML jobs?",
+        a: [["Yes. Many companies pay referral bonuses, which gives employees a reason to refer people they know.", 1], ["But a referral isn't a silver bullet: it usually only gets you past the first round.", 2]],
+        src: [[BOOK, "Machine Learning Interviews · job search"], [BOOK, "Machine Learning Interviews · referrals warning"]] },
+      { q: "What is the bias-variance tradeoff?",
+        a: [["It's the balance between fitting the training data well (low bias) and generalizing to unseen data (low variance).", 2], ["More model complexity lowers bias but raises variance, which is why it comes up in almost every ML interview.", 1]],
+        src: [[BOOK, "Machine Learning Interviews · model tuning"], [BOOK, "Cracking the Data Science Interview · practice Q"]] },
+    ];
+    const reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    el("p", { class: "tlp-label tlp-rag-title" }, root, "Ask the AI mentor a job-hunting question");
+    const form = el("form", { class: "tlp-rag-ask" }, root);
+    const input = el("input", { class: "tlp-input", type: "text", "aria-label": "Your interview question", placeholder: "Type a question, or pick one below" }, form);
+    el("button", { type: "submit", class: "tlp-rag-go" }, form, "Ask");
+    const chips = el("div", { class: "tlp-chips" }, root);
+    const out = el("div", { class: "tlp-rag-out", "aria-live": "polite" }, root);
+    let timers = [];
+    const stop = () => { timers.forEach(clearTimeout); timers = []; };
+    const later = (f, ms) => timers.push(setTimeout(f, reduce ? 0 : ms));
+    const chipEls = QA.map((d, i) => { const b = el("button", { type: "button", class: "tlp-chip", "aria-pressed": "false" }, chips, d.q); b.addEventListener("click", () => run(i, true)); return b; });
+    const words = t => t.toLowerCase().match(/[a-z]+/g) || [];
+    const STOP = new Set("i a an the is it to do how what why should my me in of for when with no and or be are you".split(" "));
+    function closest(t) {
+      const w = new Set(words(t).filter(x => !STOP.has(x)));
+      let best = 0, bi = -1;
+      QA.forEach((d, i) => { const sc = words(d.q + " " + d.a.map(x => x[0]).join(" ")).filter(x => w.has(x)).length; if (sc > best) { best = sc; bi = i; } });
+      return bi;
+    }
+    function answer(i, note) {
+      const d = QA[i];
+      out.textContent = "";
+      if (note) el("p", { class: "tlp-rag-note" }, out, note);
+      const bub = el("div", { class: "tlp-rag-bubble" }, out);
+      const srcs = el("div", { class: "tlp-rag-srcs" }, out);
+      d.a.forEach(([txt, n], k) => later(() => {
+        const sp = el("span", { class: "tlp-rag-sent" }, bub, txt);
+        el("sup", { class: "tlp-rag-cite" }, sp, n); sp.append(" ");
+      }, 250 + k * 450));
+      later(() => d.src.forEach(([ic, name], k) => {
+        const c = el("div", { class: "tlp-rag-src" }, srcs);
+        el("span", { class: "tlp-rag-n" }, c, k + 1); c.append(` ${ic} ${name}`);
+      }), 250 + d.a.length * 450);
+    }
+    function run(i, typed) {
+      stop();
+      chipEls.forEach((b, j) => b.setAttribute("aria-pressed", String(j === i)));
+      const q = QA[i].q;
+      if (!typed || reduce) { input.value = q; answer(i); return; }
+      input.value = ""; out.textContent = "";
+      for (let k = 1; k <= q.length; k++) later(() => { input.value = q.slice(0, k); }, k * 18);
+      later(() => answer(i), q.length * 18 + 150);
+    }
+    form.addEventListener("submit", e => {
+      e.preventDefault(); stop();
+      const t = input.value.trim(); if (!t) return;
+      const i = closest(t);
+      chipEls.forEach((b, j) => b.setAttribute("aria-pressed", String(j === i)));
+      if (i < 0) { out.textContent = ""; el("p", { class: "tlp-rag-note" }, out, "This preview only has four answers saved, and none is close to that. Try one of the questions above, or open the post for more."); return; }
+      if (QA[i].q === t) return answer(i);
+      answer(i, `Closest saved question: “${QA[i].q}”`);
+    });
+    /* Play the first question once the card scrolls into view. */
+    if ("IntersectionObserver" in window) {
+      const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); run(0, true); } }, { threshold: .4 });
+      io.observe(root);
+    } else run(0, false);
+  }
+
   function pm25(root) {
     const GROUPS = ["1st", "25th", "50th", "75th", "100th"];
     const DATA = {
@@ -311,8 +389,9 @@
     });
   }
 
-  const RENDER = { "rl-race": rlRace, "bookmark-map": bookmarkMap, pm25, absenteeism, "absenteeism-forecast": absenteeismForecast };
+  const RENDER = { "rl-race": rlRace, "interview-rag": interviewRag, "bookmark-map": bookmarkMap, pm25, absenteeism, "absenteeism-forecast": absenteeismForecast };
   const NOTES = {
+    "interview-rag": "Real questions, sources and answers from the project, lightly edited for length. Typed questions match the closest saved one.",
     "rl-race": "A small version of the interactive training chart in the post.",
     "absenteeism-forecast": "A small version of the school forecast chart in the post. School-level rates only.",
     "bookmark-map": "A mind map of one study note built from saved papers, using the post's made-up sample papers. Try the full Study page in the post's prototype.",
