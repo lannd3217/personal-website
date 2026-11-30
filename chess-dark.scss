@@ -1,0 +1,37 @@
+/*-- scss:defaults --*/
+// Chess theme, dark side ("Black to move").
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=JetBrains+Mono:wght@400;600&display=swap');
+
+$square-light: #6b5644;
+$square-dark:  #2a221c;
+$brass:        #e4b562;
+
+$body-bg:      #191512;
+$body-color:   #ece3d3;
+$primary:      #e4b562;   // brass links (9.8:1 on body bg)
+$secondary:    #b7a993;
+$link-color:   $primary;
+$border-color: #3d332b;
+
+$navbar-bg:    #0f0c0a;
+$navbar-fg:    #ece3d3;
+$navbar-hl:    #e4b562;
+$footer-bg:    $body-bg;
+
+$font-family-sans-serif: "Source Serif 4", Georgia, "Times New Roman", serif;
+$headings-font-family:   "Playfair Display", Georgia, serif;
+$font-family-monospace:  "JetBrains Mono", ui-monospace, Menlo, monospace;
+$headings-font-weight:   700;
+$code-color:             #e4b562;
+
+/*-- scss:rules --*/
+:root {
+  --chess-light: #{$square-light};
+  --chess-dark:  #{$square-dark};
+  --chess-ink:   #0f0c0a;
+  --chess-paper: #{$body-bg};
+  --chess-card:  #221c17;
+  --chess-line:  #{$border-color};
+  --chess-muted: #b7a993;
+  --chess-accent: #{$brass};
+}

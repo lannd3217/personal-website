@@ -1,5 +1,6 @@
 ---
 title: "Projects"
+subtitle: "Every project, annotated like a game: the opening, the plan, and the result."
 listing:
   contents: posts
   sort: "date desc"

@@ -1,14 +1,147 @@
 /* css styles */
 
+/* ==========================================================
+   Chess theme: shared rules for both sides.
+   Colours come from --chess-* variables set in chess.scss
+   (light, "White") and chess-dark.scss (dark, "Black").
+   ========================================================== */
+
+/* A thin board strip under the navbar */
+#quarto-header::after {
+  content: "";
+  display: block;
+  height: 8px;
+  background: repeating-conic-gradient(var(--chess-light) 0 25%, var(--chess-dark) 0 50%) 0 0 / 16px 16px;
+}
+.navbar-brand .navbar-title { font-family: "Playfair Display", Georgia, serif; font-weight: 700; letter-spacing: .02em; }
+
+h1, h2, h3, .title { letter-spacing: .01em; }
+
+/* Section headings get a pawn marker, like a move in a scoresheet */
+#quarto-content main h2:not(.anchored-off)::before,
+.quarto-about-jolla h2::before {
+  content: "\265F\FE0E";
+  color: var(--chess-accent);
+  font-size: .8em;
+  margin-right: .45em;
+  position: relative;
+  top: -.05em;
+}
+.quarto-about-jolla h2 strong { font-weight: 700; }
+
+/* Title banners become a board edge: ink panel with a checker strip below */
+.quarto-title-banner {
+  background:
+    linear-gradient(var(--chess-ink), var(--chess-ink)) top / 100% calc(100% - 10px) no-repeat,
+    repeating-linear-gradient(90deg, var(--chess-light) 0 10px, var(--chess-dark) 10px 20px) bottom / 100% 10px no-repeat !important;
+  padding-bottom: calc(10px + 1.5rem) !important;
+}
+.quarto-title-banner .title,
+.quarto-title-banner .subtitle,
+.quarto-title-banner .quarto-category,
+.quarto-title-banner .description { color: #f1e6d0 !important; }
+.quarto-title-banner .subtitle { font-style: italic; opacity: .9; }
+.quarto-title-banner .quarto-category { border-color: rgba(241,230,208,.5) !important; }
+
+/* Categories look like notation tags */
+.quarto-category, .listing-category {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: .72rem !important;
+  border-radius: 2px !important;
+}
+
+/* Home page: the portrait sits in a framed square, like a piece on its square */
+.quarto-about-jolla .about-image {
+  border-radius: 6px !important;
+  border: 10px solid var(--chess-dark);
+  outline: 3px solid var(--chess-light);
+  outline-offset: -13px;
+  box-shadow: 0 10px 24px rgba(0,0,0,.18);
+}
+.quarto-about-jolla .about-link {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: .85rem;
+  border-radius: 2px;
+}
+
+/* Projects listing: each project is a numbered move on a scoresheet */
+#listing-listing { counter-reset: move; }
+.quarto-listing-default .quarto-post {
+  counter-increment: move;
+  position: relative;
+  background: var(--chess-card);
+  border: 1px solid var(--chess-line);
+  border-left: 6px solid var(--chess-dark);
+  border-radius: 4px;
+  padding: 1.1rem 1.1rem 1.1rem 4.2rem;
+  margin-bottom: 1.25rem;
+  transition: transform .15s ease, box-shadow .15s ease;
+}
+.quarto-listing-default .quarto-post::before {
+  content: counter(move) ".";
+  position: absolute;
+  left: .9rem;
+  top: 1rem;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-weight: 600;
+  font-size: 1.15rem;
+  color: var(--chess-accent);
+}
+.quarto-listing-default .quarto-post::after {
+  content: "\2658\FE0E";
+  position: absolute;
+  left: 1rem;
+  top: 2.6rem;
+  font-size: 1.6rem;
+  line-height: 1;
+  color: var(--chess-muted);
+  opacity: .55;
+  transition: transform .2s ease, opacity .2s ease;
+}
+.quarto-listing-default .quarto-post:hover,
+.quarto-listing-default .quarto-post:focus-within {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(0,0,0,.12);
+}
+/* The knight hops (one up, two across) on hover */
+.quarto-listing-default .quarto-post:hover::after,
+.quarto-listing-default .quarto-post:focus-within::after {
+  transform: translate(.4rem, -.9rem);
+  opacity: 1;
+  color: var(--chess-accent);
+}
+.quarto-listing-default .quarto-post .thumbnail img { border-radius: 2px; border: 1px solid var(--chess-line); }
+.quarto-listing-default .quarto-post .listing-title { font-family: "Playfair Display", Georgia, serif; }
+@media (max-width: 575.98px) {
+  .quarto-listing-default .quarto-post { padding: 3.2rem 1rem 1rem 1rem; }
+  .quarto-listing-default .quarto-post::before { left: 1rem; top: .9rem; }
+  .quarto-listing-default .quarto-post::after { left: 3rem; top: .75rem; font-size: 1.4rem; }
+  .quarto-listing-default .quarto-post:hover::after,
+  .quarto-listing-default .quarto-post:focus-within::after { transform: translate(.9rem, -.2rem); }
+}
+
+/* Callouts read like a game annotation */
+.callout.callout-style-simple { border-left-color: var(--chess-accent) !important; background: var(--chess-card); }
+
+/* Footer: a row of pieces */
+.nav-footer { border-top: 1px solid var(--chess-line); }
+.nav-footer-center { letter-spacing: .5em; color: var(--chess-muted); font-size: 1.5rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  .quarto-listing-default .quarto-post,
+  .quarto-listing-default .quarto-post::after { transition: none; }
+  .quarto-listing-default .quarto-post:hover { transform: none; }
+}
+
 /* RL hacking race visualization */
 .race-viz {
-  --race-surface: #ffffff;
-  --race-text: #191919;
-  --race-text-2: #666666;
-  --race-grid: #e6e6e6;
-  --race-s1: #257de0;
-  --race-s2: #f47230;
-  --race-s3: #00b894;
+  --race-surface: var(--chess-card, #ffffff);
+  --race-text: var(--bs-body-color, #191919);
+  --race-text-2: var(--chess-muted, #666666);
+  --race-grid: var(--chess-line, #e6e6e6);
+  --race-s1: #2f62a8;
+  --race-s2: #c2541f;
+  --race-s3: #1f8060;
   margin: 1.5rem 0;
   padding: 1rem;
   border: 1px solid var(--race-grid);
@@ -53,3 +186,5 @@
 .race-table table { font-size: .85rem; }
 .race-table caption { caption-side: top; }
 .race-table-scroll { overflow-x: auto; }
+body.quarto-dark .race-viz { --race-s1: #7fb0eb; --race-s2: #f0915f; --race-s3: #4fc79c; }
+.race-viz input[type="range"] { accent-color: var(--chess-accent); }

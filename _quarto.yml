@@ -5,7 +5,9 @@ project:
   #   type: overlay
 
 website:
-  title: "Lan Dinh"
+  title: "♞ Lan Dinh"
+  page-footer:
+    center: "♔ ♕ ♖ ♗ ♘ ♙"
   navbar:
     left:
       - href: index.qmd
@@ -26,8 +28,8 @@ website:
 format:
   html:
     theme:
-      - cosmo
-      - brand
+      light: [cosmo, chess.scss]
+      dark: [cosmo, chess-dark.scss]
     css: styles.css
     toc: true
 
