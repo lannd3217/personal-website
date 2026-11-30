@@ -1,6 +1,5 @@
 ---
 title: "Projects"
-subtitle: "AI safety research, LLM applications and data science, each with its main finding and a live demo."
 listing:
   id: projects-timeline
   contents: posts
