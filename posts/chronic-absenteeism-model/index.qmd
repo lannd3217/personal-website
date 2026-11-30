@@ -1,6 +1,6 @@
 ---
-title: "Predicting Chronic Absenteeism a Year Ahead with Random Forests"
-subtitle: "Part 2 of the chronic absenteeism project: from exploration to a working model"
+title: "Part 2: Predicting Chronic Absenteeism a Year Ahead with Random Forests"
+subtitle: "From exploring the data to a working model"
 author: "Lan Dinh"
 date: 2026-11-30
 description: "Two random forest models, one for grades K–5 and one for grades 6–12, use each student's attendance history to flag who is likely to be chronically absent, then forecast the 2024-25 school year."
@@ -17,7 +17,7 @@ timeline:
 ---
 
 ::: {.callout-note appearance="simple"}
-This is **Part 2**. [Part 1](../chronic-absenteeism/DataExploration.html) explored the data from seven Oakland schools and cleaned it. Here I build the prediction model. Everything on this page is an aggregate (model metrics, feature importance, and school-level rates). No student-level records are shown.
+This is **Part 2** of a two-part project. [Part 1: A Comprehensive Exploration of Chronic Absenteeism Data Across Seven Schools](../chronic-absenteeism/DataExploration.html) explored the data from seven Oakland schools and cleaned it. Here I build the prediction model. Everything on this page is an aggregate (model metrics, feature importance, and school-level rates). No student-level records are shown.
 :::
 
 ## Introduction
@@ -296,4 +296,4 @@ Looking back at the notebook with fresh eyes, there are a few things I would fix
 - **The 2024-25 forecast is approximate.** Students' grade and age are not advanced by a year, the scaler is refit on the forecast data, and graduating seniors are still included. Each of these is a small fix.
 - **Next steps:** compare against a single decision tree and logistic regression for interpretability, tune the forest with cross-validation, and choose a decision threshold with the schools based on how many students they can realistically support.
 
-**Thank you for reading!** This completes the chronic absenteeism project, from exploring seven years of attendance data to a working model that flags students who may need support.
+**Thank you for reading!** If you haven't yet, start with [Part 1](../chronic-absenteeism/DataExploration.html) for the data exploration. This completes the chronic absenteeism project, from exploring seven years of attendance data to a working model that flags students who may need support.
